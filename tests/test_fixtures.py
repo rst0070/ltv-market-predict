@@ -113,3 +113,30 @@ def test_fill_that_mutates_its_input_does_not_reach_known():
 
     pd.testing.assert_frame_equal(cohort, _cohort())
     pd.testing.assert_frame_equal(fixture.known.cohort, _cohort())
+
+
+def test_changing_the_input_cohort_after_the_build_does_not_change_the_fixture():
+    cohort, reference = _cohort(), _reference()
+    fixture = scenario_fixture(cohort, reference, fill_na_with(FILL), id="snapshot")
+    truth_before = dict(fixture.truth)
+
+    cohort.loc[0, vtd_col(7)] = -999.0
+    reference.loc[0, "vtd"] = -999.0
+
+    pd.testing.assert_frame_equal(fixture.known.cohort, _cohort())
+    pd.testing.assert_frame_equal(fixture.known.reference, _reference())
+    assert dict(fixture.truth) == truth_before
+    with pytest.raises(TypeError):
+        fixture.truth[("seg_a", 7)] = (0.0, 0)
+
+
+def test_shape_error_message_says_what_differed():
+    def drop_column(cohort):
+        return fill_na_with(FILL)(cohort).drop(columns=[vtd_col(360)])
+
+    with pytest.raises(KnownCellModified) as err:
+        scenario_fixture(_cohort(), _reference(), drop_column, id="bad")
+
+    assert err.value.change == Change.SHAPE
+    assert vtd_col(360) in str(err.value)
+    assert "None" not in str(err.value)
