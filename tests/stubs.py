@@ -3,6 +3,7 @@
 import pandas as pd
 
 from ltv.horizons import HORIZONS, vtd_col
+from ltv.scenario.base import SegmentFill
 from ltv.strategy import HorizonEstimate, Strategy
 
 VTD_COLS = [vtd_col(n) for n in HORIZONS]
@@ -39,6 +40,16 @@ def fill_but_leave(user_id: str, horizon: int, fill_value: float = 0.0):
         return out
 
     return fill
+
+
+def ConstantFill(name: str = "stub_constant", value: float = 0.0) -> SegmentFill:
+    """A SegmentFill that sets every NA vtd cell to `value`. SegmentFill requires `name`
+    as a class attribute, so each call defines a subclass named `name`."""
+
+    def fill(self, users, rng):
+        return fill_na_with(value)(users)
+
+    return type("ConstantFill", (SegmentFill,), {"name": name, "fill": fill})()
 
 
 def curve_of(value_at) -> tuple[HorizonEstimate, ...]:
