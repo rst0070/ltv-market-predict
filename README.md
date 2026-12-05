@@ -81,14 +81,19 @@ One evaluator runs any strategy on any fixture and scores its output against the
 | Fixture type | Known part (strategy input) | Truth | What it shows |
 |---|---|---|---|
 | **Backtest** | Real C with the snapshot moved back k days (`days_observed - k`) | Real C as observed today, at horizons reliable today | Accuracy on real data, mostly short to mid horizons |
-| **Scenario** | Real C exactly as it is today | Unknown cells (`days_observed < n`) filled at user level with a generated future | Robustness to cases like whales, sparse segments, shape changes; long horizons |
+| **Scenario** | Real C exactly as it is today | Unknown cells (`days_observed < n`) filled at user level with a future that reuses a real growth pattern | Robustness to how the curve continues past C's data; long horizons |
 
 Rules for fixtures:
 
-- **The known part is untouched.** A codebase-level test checks that every cell with `days_observed >= n` in a scenario fixture is identical to the real Market C data. Only the unknown cells are generated.
-- **Fill at user level.** The true curve is then computed from all users, so whales, negative values and the user mix stay realistic.
-- **Several scenarios per segment.** One generated future would favour whichever strategy matches its assumptions. A strategy should hold up across several plausible futures, and the spread across scenarios is reported as uncertainty.
-- **AI proposes, I approve.** Scenarios are proposed with AI assistance and approved by me before they become fixtures. The details of this process are still being worked out.
+- **The known part is untouched.** A codebase-level test checks that every cell with `days_observed >= n` in a scenario fixture is identical to the real Market C data. Only the unknown cells are filled.
+- **Fill at user level.** Each hidden cell is the user's own last observed value plus the segment's growth after it. The true curve is then the mean over all users, so whales, negative values and the user mix stay in it. No user is removed or capped.
+- **Real growth patterns, not invented ones.** Up to the last horizon with enough matured users, growth is C's own observed same-user growth. Past it, each segment has three futures ([spec](docs/specs/scenario_futures.md)):
+  - **c_pace**: C keeps its own recent pace;
+  - **follow_A**: C follows Market A's published curve for the segment;
+  - **follow_B**: C follows Market B's.
+
+  A future that the evidence cannot support (no matching reference curve, or too few matured users) is not built, and the reason is recorded.
+- **Three futures per segment.** One future would favour whichever strategy matches its assumptions (c_pace is close to Baseline's straight line, and follow_A and follow_B are close to reference-borrowing strategies). A strategy should hold up across all three, and the spread across them is reported as uncertainty.
 
 ### What "better than baseline" means
 
@@ -123,4 +128,4 @@ ai_logs/     AI prompt record
 
 ## Use of AI
 
-AI is used to discuss the logic (in code), to propose strategies and scenario fixtures, and to write code. The tests and fixtures are how its output is validated. Nothing is accepted because it sounds plausible; it has to pass a check that I can read and run.
+AI is used to discuss the logic (in code), to propose strategies and the rules behind scenario fixtures, and to write code. The tests and fixtures are how its output is validated. Nothing is accepted because it sounds plausible; it has to pass a check that I can read and run.
