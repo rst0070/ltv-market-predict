@@ -52,9 +52,9 @@ The harness pieces (`load_cohort`, `scenario_fixture`, `evaluate`) are in scope 
 Behaviors:
 
 - **B-1** Loading produces a Cohort where `vtd_dN` is NA exactly when `days_observed < N`. Mature values come through unchanged, and a null mature cell in the source raises `SourceDataError`.
-- **B-2** `check_curve` accepts a curve only if it has 17 horizons in order, `value is None` exactly when `source == "unavailable"`, every reason is non-empty, and no value is NaN. Otherwise it raises `ContractError`.
+- **B-2** `check_curve` accepts a curve only if it has 17 horizons in order, every source is one of the five `source` values, every value is None or a real number (not bool or str), `value is None` exactly when `source == "unavailable"`, every reason is a non-blank str, and no value is NaN or ±inf. Otherwise it raises `ContractError`, whose `rule` names the first violated rule.
 - **B-3** `scenario_fixture(fill)` accepts a fill that writes values only into NA cells, and raises `KnownCellModified` if any non-NA cell changes. Its truth is the mean over all filled users at every cell.
-- **B-4** `evaluate` checks every curve with `check_curve`, runs one strategy on every fixture and segment, and returns one row per truth cell, with `known_ftd_count` (the number of non-NA users at that cell in the strategy's input). Abstentions are recorded as abstentions, not as errors.
+- **B-4** `evaluate` checks every curve with `check_curve`, runs one strategy on every fixture and segment (each call gets its own deep copy of the fixture's evidence), and returns one row per truth cell, with `known_ftd_count` (the number of non-NA users at that cell in the strategy's input). Abstentions are recorded as abstentions, not as errors.
 
 ## Contract
 
@@ -92,13 +92,23 @@ HorizonEstimate (frozen)
 
 Strategy (ABC)
 
-- `name: str`, unique across strategies
+- `name: str`, unique across strategies. A concrete subclass that does not set a non-blank `name` raises `TypeError` when it is defined.
 - `estimate(evidence: Evidence, segment: str) -> Curve`
 - Deterministic: the same evidence and segment give the same curve. A strategy keeps no state between calls.
 - A strategy owns all of its calculation, including counts and means from the cohort.
 - This spec ships no concrete strategy in `src/`.
 
-`check_curve(curve) -> None` raises `ContractError` and names the first violated rule (B-2).
+`check_curve(curve) -> None` raises `ContractError` for the first violated rule (B-2). `ContractError.rule` is a `Rule` (a `StrEnum` in `strategy.py`, the one place the names are defined), checked in this order:
+
+| rule | the curve breaks it when |
+|---|---|
+| `horizons` | the horizons are not exactly HORIZONS, in order |
+| `source` | a source is not one of the five `source` values |
+| `value_type` | a value is neither None nor a real number (bool and str are rejected) |
+| `unavailable` | `value is None` does not match `source == "unavailable"` |
+| `reason` | a reason is not a str, or is blank |
+| `nan` | a value is NaN |
+| `inf` | a value is +inf or -inf |
 
 Fixture (frozen)
 
@@ -127,6 +137,7 @@ Invariants
 
 - Only `data.py` reads `data/*.parquet`, and it is the only place the maturity mask is applied.
 - `evaluate` calls `check_curve` on every curve before scoring, and a contract violation fails the run.
+- `evaluate` passes each `estimate` call its own deep copy of the evidence, because `Evidence` is frozen only one level deep: a strategy that changes the cohort or reference in place must not affect any other call.
 - A fixture's `known.cohort` satisfies the Cohort invariant.
 
 ## Acceptance criteria
@@ -155,7 +166,7 @@ AC-3 (B-1) Given a source row with days_observed 60 and a null vtd_d30, when the
 Base: PR 1
 Scope: src/ltv/evidence.py, src/ltv/strategy.py, tests/test_contract.py
 Budget: 150 lines
-AC-4 (B-2) Given a curve with 16 horizons, or a None value with a source other than unavailable, or an empty reason, or a NaN value, when check_curve runs, then ContractError is raised and names the rule, and a well-formed 17-horizon curve passes.
+AC-4 (B-2) Given a curve with 16 horizons, or a None value with a source other than unavailable, or an empty reason, or a NaN value, when check_curve runs, then ContractError is raised and its `rule` names the broken rule, and a well-formed 17-horizon curve passes.
 
 ### PR 3: Fixture type and scenario guard
 Base: PR 2
@@ -170,6 +181,7 @@ Scope: src/ltv/evaluate.py, tests/test_evaluate.py, tests/stubs.py
 Budget: 200 lines
 AC-7 (B-4) Given two fixtures and a stub strategy that values some truth cells and abstains on others, when evaluate runs, then the score table has one row per truth cell of each fixture with known_ftd_count filled, valued rows carry abs_err and pct_err, and abstained rows have outcome abstained with NA errors.
 AC-8 (B-4) Given a stub strategy that returns a malformed curve, when evaluate runs, then ContractError is raised and no score table is returned.
+AC-9 (B-4) Given a stub strategy that changes `evidence.cohort` in place, when evaluate runs it on two segments, then the second call sees the cohort unchanged, and so do the fixture and the caller.
 
 ## Verification plan
 - Implementer: `uv run pytest -q`. Each AC has one test named `core_contract__ac_<n>` (for example `test_core_contract__ac_3`).
@@ -184,6 +196,8 @@ AC-8 (B-4) Given a stub strategy that returns a malformed curve, when evaluate r
 - There is no separate type for filled data. The fill's output exists only inside `scenario_fixture`, where it is turned into truth values. A strategy only ever sees a Cohort, whether the data is real or comes from a fixture.
 - "Correct abstention" has no scoring rule in this spec. The evaluator records `valued` or `abstained` with the error and `known_ftd_count`, which is enough to compare coverage and accuracy. A rule (for example, "abstaining is correct when the best available guess misses the truth by more than X%") needs a judgement call, so it waits until a second strategy gives real disagreements to set X on.
 - Scenario truth covers every cell, and scores carry `known_ftd_count`, because results can then be split by how much support the input had, without building a threshold into the evaluation.
+- `check_curve` also rejects an unknown source, a non-number value and ±inf, and `ContractError` carries `.rule`, so that a bad curve fails as a contract error with a name a test can assert on, not as a `TypeError` or a silently accepted value (owner decision in PR #4's review).
+- `evaluate` deep-copies the evidence for each call, because a frozen `Evidence` still holds mutable DataFrames (owner decision in PR #4's review).
 - Stub strategies and stub fills live in `tests/` only, because this spec ships no real logic in `src/`.
 - The project uses uv, pytest and pandas, because uv is already installed and pandas reads the supplied parquet.
 - Carried to the follow-up spec (Baseline + backtest), already agreed here: Baseline takes `min_ftd=500` as its own parameter; `backtest_fixture(cohort, reference, k, truth_min_ftd=500)` shifts `days_observed - k`, drops users below 0, masks again, and takes truth at cells with `ftd_count >= truth_min_ftd` today; Baseline fits its trend as vtd against horizon_days over the monotone-adjusted points.
