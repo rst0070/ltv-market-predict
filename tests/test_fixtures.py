@@ -1,0 +1,115 @@
+import pandas as pd
+import pytest
+from stubs import fill_and_change, fill_but_leave, fill_na_with
+
+from ltv.fixtures import Change, KnownCellModified, scenario_fixture
+from ltv.horizons import HORIZONS, vtd_col
+
+FILL = 1000.0
+# user_id, segment, days_observed, base: vtd_dN = base + N when observed
+USERS = [
+    ("u1", "seg_a", 365, 1.0),
+    ("u2", "seg_a", 45, -3.0),
+    ("u3", "seg_a", 7, 10.0),
+    ("u4", "seg_b", 100, 0.5),
+    ("u5", "seg_b", 0, 2.0),
+]
+
+
+def _cohort():
+    rows = []
+    for user_id, segment, days, base in USERS:
+        row = {"user_id": user_id, "segment": segment, "days_observed": days}
+        row.update({vtd_col(n): (base + n if days >= n else float("nan")) for n in HORIZONS})
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def _reference():
+    return pd.DataFrame({"market": ["A"], "segment": ["seg_a"], "horizon": [7], "vtd": [1.0]})
+
+
+def test_core_contract__ac_5_known_is_input_and_truth_is_mean_over_filled_users():
+    cohort = _cohort()
+
+    fixture = scenario_fixture(cohort, _reference(), fill_na_with(FILL), id="all_fill")
+
+    assert fixture.id == "all_fill"
+    assert fixture.kind == "scenario"
+    pd.testing.assert_frame_equal(fixture.known.cohort, _cohort())
+    pd.testing.assert_frame_equal(fixture.known.reference, _reference())
+
+    expected = {}
+    for segment in ("seg_a", "seg_b"):
+        users = [u for u in USERS if u[1] == segment]
+        for n in HORIZONS:
+            values = [base + n if days >= n else FILL for _, _, days, base in users]
+            expected[(segment, n)] = (sum(values) / len(values), len(values))
+    assert set(fixture.truth) == set(expected)
+    for cell, (mean, count) in expected.items():
+        got_mean, got_count = fixture.truth[cell]
+        assert got_mean == pytest.approx(mean), cell
+        assert got_count == count, cell
+
+
+@pytest.mark.parametrize(
+    "fill, change, user_id, horizon",
+    [
+        (fill_and_change("u2", 30, 99.0), Change.MODIFIED, "u2", 30),
+        (fill_but_leave("u4", 120), Change.UNFILLED, "u4", 120),
+    ],
+)
+def test_core_contract__ac_6_fill_that_touches_a_known_cell_or_leaves_na_raises(
+    fill, change, user_id, horizon
+):
+    with pytest.raises(KnownCellModified) as err:
+        scenario_fixture(_cohort(), _reference(), fill, id="bad")
+
+    assert err.value.change == change
+    assert err.value.user_id == user_id
+    assert err.value.horizon == horizon
+    assert err.value.column == vtd_col(horizon)
+
+
+def test_fill_that_changes_a_non_vtd_column_raises():
+    def move_segment(cohort):
+        out = fill_na_with(FILL)(cohort)
+        out.loc[out["user_id"] == "u3", "segment"] = "seg_b"
+        return out
+
+    with pytest.raises(KnownCellModified) as err:
+        scenario_fixture(_cohort(), _reference(), move_segment, id="bad")
+
+    assert err.value.change == Change.MODIFIED
+    assert (err.value.user_id, err.value.column, err.value.horizon) == ("u3", "segment", None)
+
+
+@pytest.mark.parametrize(
+    "reshape",
+    [
+        lambda out: out.iloc[:-1],
+        lambda out: out.iloc[::-1],
+        lambda out: out.drop(columns=["vtd_d360"]),
+        lambda out: out.assign(extra=1.0),
+    ],
+)
+def test_fill_that_changes_rows_or_columns_raises(reshape):
+    def fill(cohort):
+        return reshape(fill_na_with(FILL)(cohort))
+
+    with pytest.raises(KnownCellModified) as err:
+        scenario_fixture(_cohort(), _reference(), fill, id="bad")
+
+    assert err.value.change == Change.SHAPE
+
+
+def test_fill_that_mutates_its_input_does_not_reach_known():
+    def mutate_in_place(cohort):
+        cohort[vtd_col(360)] = cohort[vtd_col(360)].fillna(FILL)
+        return fill_na_with(FILL)(cohort)
+
+    cohort = _cohort()
+    fixture = scenario_fixture(cohort, _reference(), mutate_in_place, id="mutating")
+
+    pd.testing.assert_frame_equal(cohort, _cohort())
+    pd.testing.assert_frame_equal(fixture.known.cohort, _cohort())
