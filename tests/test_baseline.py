@@ -2,6 +2,7 @@ import re
 from statistics import linear_regression
 
 import pandas as pd
+import pytest
 
 from ltv.data import check_cohort, load_cohort, load_reference
 from ltv.evidence import Evidence
@@ -9,11 +10,14 @@ from ltv.horizons import HORIZONS, vtd_col
 from ltv.strategies.baseline import Baseline
 from ltv.strategy import check_curve
 
-# Published A/B reference points (markets_ab_reference_curves.parquet).
-A_COBALT_OBSERVED = [2.43, 3.42, 4.19, 4.81, 6.56, 6.84, 7.56]  # D7..D60
-A_COBALT_EXTRAPOLATED = [10.79, 13.71, 16.63, 19.54, 22.46, 25.37, 28.29, 31.21, 34.12, 37.04]  # D90..D360
-A_AURORA_OBSERVED = [1.37, 2.22, 2.87, 4.04, 5.28, 5.96, 6.62, 9.10, 11.04, 12.82, 13.19, 18.65, 25.46]  # D7..D240
-A_AURORA_EXTRAPOLATED = [25.46, 27.05, 29.65, 32.24]  # D270..D360
+# Every A/B segment with published extrapolated rows (markets_ab_reference_curves.parquet).
+EXTRAPOLATED_AB = [
+    ("A", "segment_cobalt"),
+    ("A", "segment_aurora"),
+    ("A", "segment_borealis"),
+    ("B", "segment_aurora"),
+    ("B", "segment_harbor"),
+]
 
 
 def _users(segment, count, days_observed, values, start=0):
@@ -74,10 +78,21 @@ def test_baseline__ac_1_reliable_means_at_least_min_ftd_users():
     assert curve[90].source == "observed"
 
 
+def test_baseline__ac_1_threshold_matches_published_ab_labels():
+    ref = load_reference()
+    fitted = ref.groupby(["market", "segment"]).value_type.transform(lambda s: (s == "extrapolated").any())
+    ref = ref[fitted & ref.ftd_count.notna()]
+    assert (ref.loc[ref.value_type == "observed", "ftd_count"] >= 500).all()
+    assert (ref.loc[ref.value_type == "extrapolated", "ftd_count"] < 500).all()
+
+
 def test_baseline__ac_2_observed_values_are_running_max_of_reliable_means():
     curve = _estimate(_cohort(_users("s", 500, 30, [2.0, 1.0, 3.0, -1.0])))
     assert [e.source for e in curve[:4]] == ["observed"] * 4
     assert [e.value for e in curve[:4]] == [2.0, 2.0, 3.0, 3.0]
+    for e, raw in zip(curve[:4], ["2.0000", "1.0000", "3.0000", "-1.0000"]):
+        assert re.search(r"\b500\b", e.reason) and raw in e.reason
+    assert "not lifted" in curve[0].reason and "not lifted" not in curve[1].reason
 
     curve = _estimate(_cohort(_users("s", 500, 14, [-5.0, -6.0])))
     assert [e.source for e in curve[:2]] == ["observed"] * 2
@@ -100,10 +115,22 @@ def test_baseline__ac_3_unreliable_horizons_get_floored_ols_trend_then_running_m
     for n in HORIZONS[6:]:
         assert curve[n].source == "c_extrapolated"
         assert abs(curve[n].value - expected[n]) < 1e-9
+        assert re.search(r"\b0\b", curve[n].reason) and re.search(r"\b500\b", curve[n].reason)
+        assert re.search(r"\b6\b", curve[n].reason)
+
+    # A late jump: the line at D60 sits below 10, so the final running max holds it.
+    curve = _estimate(_cohort(_users("s", 500, 50, [0.0] * 5 + [10.0])))
+    assert curve[6].source == "c_extrapolated"
+    assert curve[6].value == 10.0
 
     curve = _estimate(_cohort(_users("s", 500, 50, [-1.0] * 6)))
-    assert [e.source for e in curve[6:]] == ["c_extrapolated"] * 11
-    assert [e.value for e in curve[6:]] == [0.0] * 11
+    assert [e.source for e in curve[6:]] == ["c_extrapolated"] * len(HORIZONS[6:])
+    assert [e.value for e in curve[6:]] == [0.0] * len(HORIZONS[6:])
+
+    # min_points=1: one reliable point gives a flat trend at that point.
+    curve = _estimate(_cohort(_users("s", 500, 7, [2.5])), strategy=Baseline(min_points=1))
+    assert [e.source for e in curve[1:]] == ["c_extrapolated"] * len(HORIZONS[1:])
+    assert [e.value for e in curve] == [2.5] * len(HORIZONS)
 
 
 def test_baseline__ac_4_too_few_reliable_points_abstains_after_them():
@@ -116,19 +143,19 @@ def test_baseline__ac_4_too_few_reliable_points_abstains_after_them():
         assert e.source == "unavailable"
         names_points = re.search(r"\b3\b", e.reason) and re.search(r"\b4\b", e.reason)
         names_ftd = re.search(r"\b7\b", e.reason) and re.search(r"\b500\b", e.reason)
-        assert names_points or names_ftd
+        assert names_points and names_ftd
 
     evidence = Evidence(load_cohort(), load_reference())
     for segment in ("segment_ember", "segment_fjord", "segment_grove", "segment_harbor"):
         curve = Baseline().estimate(evidence, segment)
         check_curve(curve)
-        assert [e.source for e in curve] == ["unavailable"] * 17
+        assert [e.source for e in curve] == ["unavailable"] * len(HORIZONS)
 
 
 def test_baseline__ac_5_segment_without_users_is_fully_unavailable():
     cohort = _cohort(_users("s", 500, 360, [1.0] * 17))
     curve = _estimate(cohort, segment="segment_nobody")
-    assert [e.source for e in curve] == ["unavailable"] * 17
+    assert [e.source for e in curve] == ["unavailable"] * len(HORIZONS)
     for e in curve:
         assert "no users" in e.reason.lower()
 
@@ -158,21 +185,25 @@ def test_baseline__ac_6_reads_only_its_segment_and_never_changes_evidence():
         check_curve(Baseline().estimate(Evidence(changed_cohort, changed_reference), segment))
 
 
-def test_baseline__ac_7_reproduces_published_ab_extrapolations():
-    cohort = _cohort(_users("s", 500, 60, A_COBALT_OBSERVED))
-    curve = _estimate(cohort)
-    for e, published in zip(curve[7:], A_COBALT_EXTRAPOLATED, strict=True):
-        assert e.source == "c_extrapolated"
-        assert _close(e.value, published)
+@pytest.mark.parametrize("market, segment", EXTRAPOLATED_AB)
+def test_baseline__ac_7_reproduces_published_ab_extrapolations(market, segment):
+    ref = load_reference()
+    ref = ref[(ref.market == market) & (ref.segment == segment)].sort_values("horizon_days")
+    observed = ref[ref.value_type == "observed"]
+    extrapolated = ref[ref.value_type == "extrapolated"]
+    last_observed = int(observed.horizon_days.max())
+    cohort = _cohort(_users("s", 500, last_observed, list(observed.vtd)))
 
-    cohort = _cohort(_users("s", 500, 240, A_AURORA_OBSERVED))
-    curve = _estimate(cohort)
-    for e, published in zip(curve[13:], A_AURORA_EXTRAPOLATED, strict=True):
-        assert e.source == "c_extrapolated"
-        assert _close(e.value, published)
+    curve = {e.horizon: e for e in _estimate(cohort)}
+    assert len(extrapolated) > 0
+    for n, published in zip(extrapolated.horizon_days, extrapolated.vtd, strict=True):
+        assert curve[n].source == "c_extrapolated"
+        assert _close(curve[n].value, published)
 
 
 def test_baseline__ac_8_real_market_c_fitted_segments():
+    """Regression pin of Baseline's own Market C output (from the spec's QA run).
+    Agreement with production is checked by AC-7, not here."""
     evidence = Evidence(load_cohort(), load_reference())
     expected_d360 = {
         "segment_aurora": 74.41,
@@ -191,17 +222,17 @@ def test_baseline__ac_8_real_market_c_fitted_segments():
         assert aurora[n].source == "c_extrapolated"
 
 
-def _raises_value_error(make):
-    try:
-        make()
-    except ValueError:
-        return True
-    return False
-
-
-def test_baseline__ac_9_thresholds_must_be_positive_ints():
-    assert _raises_value_error(lambda: Baseline(min_ftd=0))
-    assert _raises_value_error(lambda: Baseline(min_points=0))
-    assert _raises_value_error(lambda: Baseline(min_ftd=500.0))
-    assert _raises_value_error(lambda: Baseline(min_points="4"))
-    assert not _raises_value_error(lambda: Baseline(min_ftd=1, min_points=1))
+@pytest.mark.parametrize(
+    "kwargs, field",
+    [
+        ({"min_ftd": 0}, "min_ftd"),
+        ({"min_points": 0}, "min_points"),
+        ({"min_ftd": 500.0}, "min_ftd"),
+        ({"min_points": "4"}, "min_points"),
+        ({"min_ftd": True}, "min_ftd"),
+    ],
+)
+def test_baseline__ac_9_thresholds_must_be_positive_ints(kwargs, field):
+    with pytest.raises(ValueError, match=field):
+        Baseline(**kwargs)
+    Baseline(min_ftd=1, min_points=1)
