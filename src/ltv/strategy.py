@@ -31,6 +31,16 @@ class Strategy(ABC):
 
     name: str
 
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        still_abstract = any(
+            getattr(getattr(cls, m, None), "__isabstractmethod__", False)
+            for m in Strategy.__abstractmethods__
+        )
+        name = getattr(cls, "name", None)
+        if not still_abstract and not (isinstance(name, str) and name.strip()):
+            raise TypeError(f"{cls.__qualname__} must set a non-empty str class attribute 'name'")
+
     @abstractmethod
     def estimate(self, evidence: Evidence, segment: str) -> Curve: ...
 
@@ -46,7 +56,7 @@ def check_curve(curve: Curve) -> None:
                 f"unavailable: at horizon {e.horizon}, value is None exactly when "
                 f"source is 'unavailable' (value={e.value!r}, source={e.source!r})"
             )
-        if not e.reason:
+        if not e.reason.strip():
             raise ContractError(f"reason: empty reason at horizon {e.horizon}")
         if e.value is not None and math.isnan(e.value):
             raise ContractError(f"NaN: value is NaN at horizon {e.horizon}")
