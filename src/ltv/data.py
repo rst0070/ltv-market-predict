@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from ltv.horizons import HORIZONS
+from ltv.horizons import HORIZONS, vtd_col
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 COHORT_PATH = DATA_DIR / "market_c_user_level.parquet"
@@ -23,14 +23,14 @@ def load_cohort(path=COHORT_PATH) -> pd.DataFrame:
     """
     cohort = pd.read_parquet(path)
     for n in HORIZONS:
-        col = f"vtd_d{n}"
+        col = vtd_col(n)
         mature = cohort["days_observed"] >= n
         missing = mature & cohort[col].isna()
         if missing.any():
-            user = cohort.loc[missing, "user_id"].iloc[0]
+            first = cohort.loc[missing].iloc[0]
             raise SourceDataError(
-                f"user {user} has a null {col} at days_observed "
-                f"{cohort.loc[missing, 'days_observed'].iloc[0]} (horizon {n} is mature)"
+                f"user {first['user_id']} has a null {col} at days_observed "
+                f"{first['days_observed']} (horizon {n} is mature)"
             )
         cohort[col] = cohort[col].where(mature)
     return cohort

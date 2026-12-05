@@ -3,13 +3,18 @@ import math
 import pandas as pd
 import pytest
 
-from ltv.data import SourceDataError, load_cohort
-from ltv.horizons import HORIZONS
+from ltv.data import COHORT_PATH, SourceDataError, load_cohort, load_reference
+from ltv.horizons import HORIZONS, vtd_col
+
+needs_real_data = pytest.mark.skipif(
+    not COHORT_PATH.exists(),
+    reason="needs data/market_c_user_level.parquet (see data/README.md)",
+)
 
 
 def _source_row(user_id, days_observed, **overrides):
     row = {"user_id": user_id, "segment": "segment_test", "days_observed": days_observed}
-    row.update({f"vtd_d{n}": float(n) for n in HORIZONS})
+    row.update({vtd_col(n): float(n) for n in HORIZONS})
     row.update(overrides)
     return row
 
@@ -30,6 +35,7 @@ def test_core_contract__ac_1_immature_cell_is_masked_mature_kept(tmp_path):
     assert pd.isna(row["vtd_d60"])
 
 
+@needs_real_data
 def test_core_contract__ac_2_real_market_c_counts_and_mask_invariant():
     cohort = load_cohort()
 
@@ -38,9 +44,9 @@ def test_core_contract__ac_2_real_market_c_counts_and_mask_invariant():
     assert aurora["vtd_d180"].notna().sum() == 615
     assert aurora["vtd_d210"].notna().sum() == 0
     for n in HORIZONS:
-        is_na = cohort[f"vtd_d{n}"].isna()
+        is_na = cohort[vtd_col(n)].isna()
         immature = cohort["days_observed"] < n
-        assert (is_na == immature).all(), f"vtd_d{n}"
+        assert (is_na == immature).all(), vtd_col(n)
 
 
 def test_core_contract__ac_3_null_mature_cell_raises(tmp_path):
@@ -51,3 +57,13 @@ def test_core_contract__ac_3_null_mature_cell_raises(tmp_path):
 
     assert "u7" in str(err.value)
     assert "vtd_d30" in str(err.value)
+
+
+def test_load_reference_returns_frame_unchanged(tmp_path):
+    src = pd.DataFrame(
+        {"market": ["A", "B"], "segment": ["s1", "s9"], "horizon": [7, 7], "vtd": [1.0, 2.0]}
+    )
+    path = tmp_path / "ref.parquet"
+    src.to_parquet(path)
+
+    pd.testing.assert_frame_equal(load_reference(path), src)
