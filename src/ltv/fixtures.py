@@ -8,6 +8,7 @@ from typing import Literal
 import pandas as pd
 
 from ltv.evidence import Evidence
+from ltv.horizons import HORIZONS, vtd_col
 
 
 class Change(StrEnum):
@@ -49,4 +50,39 @@ def scenario_fixture(
     fill: Callable[[pd.DataFrame], pd.DataFrame],
     id: str,
 ) -> Fixture:
-    return Fixture(id=id, kind="scenario", known=Evidence(cohort, reference), truth={})
+    """Build a scenario fixture (B-3).
+
+    `fill` returns the cohort with every NA cell filled. The known part is the
+    input cohort itself. The fill's output is used only to compute truth: at
+    every (segment, horizon), the mean over all filled users and their count.
+    A fill that changes a known cell, leaves an NA cell, or changes the rows or
+    columns raises KnownCellModified.
+    """
+    filled = fill(cohort.copy())
+    _guard(cohort, filled)
+    truth = {}
+    for segment, users in filled.groupby("segment", sort=True):
+        for n in HORIZONS:
+            truth[(segment, n)] = (float(users[vtd_col(n)].mean()), len(users))
+    return Fixture(id=id, kind="scenario", known=Evidence(cohort, reference), truth=truth)
+
+
+def _guard(cohort: pd.DataFrame, filled: pd.DataFrame) -> None:
+    same_shape = (
+        isinstance(filled, pd.DataFrame)
+        and list(filled.columns) == list(cohort.columns)
+        and filled.index.equals(cohort.index)
+        and filled["user_id"].equals(cohort["user_id"])
+    )
+    if not same_shape:
+        raise KnownCellModified(Change.SHAPE)
+    horizon_of = {vtd_col(n): n for n in HORIZONS}
+    for column in cohort.columns:
+        before, after = cohort[column], filled[column]
+        known = before.notna()
+        modified = known & ~(after == before)
+        unfilled = ~known & after.isna()
+        for change, bad in ((Change.MODIFIED, modified), (Change.UNFILLED, unfilled)):
+            if bad.any():
+                user_id = cohort.loc[bad, "user_id"].iloc[0]
+                raise KnownCellModified(change, user_id, column, horizon_of.get(column))
