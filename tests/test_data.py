@@ -67,3 +67,31 @@ def test_load_reference_returns_frame_unchanged(tmp_path):
     src.to_parquet(path)
 
     pd.testing.assert_frame_equal(load_reference(path), src)
+
+
+def test_load_cohort_rejects_duplicated_user_id(tmp_path):
+    path = _write(tmp_path, [_source_row("u1", 30), _source_row("u2", 30), _source_row("u2", 40)])
+
+    with pytest.raises(SourceDataError, match="u2"):
+        load_cohort(path)
+
+
+@pytest.mark.parametrize(
+    "days_observed",
+    [None, -1, 30.5, "30"],
+    ids=["null", "negative", "not_an_integer", "string"],
+)
+def test_load_cohort_rejects_bad_days_observed(tmp_path, days_observed):
+    path = _write(tmp_path, [_source_row("u9", days_observed)])
+
+    with pytest.raises(SourceDataError, match="u9"):
+        load_cohort(path)
+
+
+def test_load_cohort_accepts_whole_float_days_observed_as_int(tmp_path):
+    path = _write(tmp_path, [_source_row("u1", 30.0)])
+
+    cohort = load_cohort(path)
+
+    assert cohort["days_observed"].dtype == "int64"
+    assert cohort.loc[0, "days_observed"] == 30
