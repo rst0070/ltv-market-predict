@@ -62,13 +62,20 @@ class ValueUpTo(Strategy):
         return curve_of(lambda n: self.value if n <= self.last else None)
 
 
-class MalformedCurve(Strategy):
-    """Returns a curve missing its last horizon."""
+class MalformedOn(Strategy):
+    """Returns a well-formed curve, except on `segment`, where the last horizon is
+    missing. Records the segments it was asked for."""
 
-    name = "stub_malformed_curve"
+    name = "stub_malformed_on"
+
+    def __init__(self, segment: str):
+        self.segment = segment
+        self.calls: list[str] = []
 
     def estimate(self, evidence, segment):
-        return curve_of(lambda n: 1.0)[:-1]
+        self.calls.append(segment)
+        curve = curve_of(lambda n: 1.0)
+        return curve[:-1] if segment == self.segment else curve
 
 
 class MutatesEvidence(Strategy):
@@ -82,6 +89,6 @@ class MutatesEvidence(Strategy):
     def estimate(self, evidence, segment):
         self.seen.append(evidence.cohort.copy())
         evidence.cohort[VTD_COLS] = -1.0
-        evidence.cohort.drop(index=evidence.cohort.index[:1], inplace=True)
-        evidence.reference.drop(index=evidence.reference.index, inplace=True)
+        del evidence.cohort["days_observed"]
+        evidence.reference["vtd"] = -1.0
         return curve_of(lambda n: 1.0)

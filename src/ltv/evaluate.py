@@ -8,7 +8,7 @@ import pandas as pd
 
 from ltv.fixtures import Fixture
 from ltv.horizons import vtd_col
-from ltv.strategy import Strategy, check_curve
+from ltv.strategy import HorizonEstimate, Strategy, check_curve
 
 SCORE_COLUMNS = (
     "fixture_id", "kind", "segment", "horizon", "strategy", "estimate", "source",
@@ -57,7 +57,7 @@ def evaluate(strategy: Strategy, fixtures: Iterable[Fixture]) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=list(SCORE_COLUMNS))
 
 
-def _score(estimate, truth: float) -> dict:
+def _score(estimate: HorizonEstimate, truth: float) -> dict:
     nan = float("nan")
     if estimate.value is None:
         return {"estimate": nan, "source": estimate.source, "abs_err": nan,

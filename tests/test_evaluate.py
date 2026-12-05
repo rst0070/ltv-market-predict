@@ -1,6 +1,6 @@
 import pandas as pd
 import pytest
-from stubs import MalformedCurve, MutatesEvidence, ValueUpTo, fill_na_with
+from stubs import MalformedOn, MutatesEvidence, ValueUpTo, curve_of, fill_na_with
 
 from ltv.evaluate import SCORE_COLUMNS, Outcome, evaluate
 from ltv.fixtures import scenario_fixture
@@ -41,6 +41,8 @@ def test_core_contract__ac_7_one_row_per_truth_cell_valued_and_abstained():
 
     scores = evaluate(ValueUpTo(VALUE, LAST), fixtures)
 
+    stub_curve = {e.horizon: e for e in curve_of(lambda n: VALUE if n <= LAST else None)}
+
     assert list(scores.columns) == list(SCORE_COLUMNS)
     keys = list(zip(scores["fixture_id"], scores["segment"], scores["horizon"]))
     expected = [(f.id, segment, n) for f in fixtures for segment, n in f.truth]
@@ -49,7 +51,7 @@ def test_core_contract__ac_7_one_row_per_truth_cell_valued_and_abstained():
     by_id = {f.id: f for f in fixtures}
     for row in scores.itertuples():
         truth, truth_n = by_id[row.fixture_id].truth[(row.segment, row.horizon)]
-        assert row.kind == "scenario"
+        assert row.kind == by_id[row.fixture_id].kind
         assert row.strategy == ValueUpTo.name
         assert (row.truth, row.truth_n) == (truth, truth_n)
         assert row.known_ftd_count == sum(
@@ -57,7 +59,7 @@ def test_core_contract__ac_7_one_row_per_truth_cell_valued_and_abstained():
         )
         if row.horizon <= LAST:
             assert row.outcome == Outcome.VALUED
-            assert (row.estimate, row.source) == (VALUE, "observed")
+            assert (row.estimate, row.source) == (VALUE, stub_curve[row.horizon].source)
             assert row.abs_err == pytest.approx(abs(VALUE - truth))
             if truth == 0:
                 assert pd.isna(row.pct_err)
@@ -65,19 +67,23 @@ def test_core_contract__ac_7_one_row_per_truth_cell_valued_and_abstained():
                 assert row.pct_err == pytest.approx(abs(VALUE - truth) / abs(truth))
         else:
             assert row.outcome == Outcome.ABSTAINED
-            assert pd.isna(row.estimate) and row.source == "unavailable"
+            assert pd.isna(row.estimate) and row.source == stub_curve[row.horizon].source
             assert pd.isna(row.abs_err) and pd.isna(row.pct_err)
     assert ((scores["truth"] == 0) & (scores["outcome"] == Outcome.VALUED)).any()
 
 
 def test_core_contract__ac_8_malformed_curve_raises_and_returns_no_table():
+    # seg_a's curve is well-formed and scored first, so a check of only the first
+    # curve, or a run that returns the rows scored so far, would not raise here
+    strategy = MalformedOn("seg_b")
     scores = None
 
     with pytest.raises(ContractError) as err:
-        scores = evaluate(MalformedCurve(), [_fixture("f")])
+        scores = evaluate(strategy, [_fixture("f")])
 
     assert err.value.rule == Rule.HORIZONS
     assert scores is None
+    assert sorted(strategy.calls) == ["seg_a", "seg_b"]
 
 
 def test_core_contract__ac_9_in_place_changes_to_evidence_reach_no_other_call():
