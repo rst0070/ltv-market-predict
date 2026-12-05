@@ -5,11 +5,13 @@ Only what every generator shares lives here. Each generator is its own module.
 
 import zlib
 from abc import ABC, abstractmethod
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from enum import StrEnum
 
 import numpy as np
 import pandas as pd
+
+from ltv.horizons import HORIZONS, vtd_col
 
 
 class Reason(StrEnum):
@@ -17,6 +19,9 @@ class Reason(StrEnum):
 
     MISSING_FILL = "missing_fill"  # a cohort segment has no SegmentFill
     UNKNOWN_SEGMENT = "unknown_segment"  # a SegmentFill names a segment not in the cohort
+    NO_FRONTIER = "no_frontier"  # no horizon has min_users matured users
+    NO_REFERENCE = "no_reference"  # the reference market has no full curve for the segment from F on
+    NONPOSITIVE_ANCHOR = "nonpositive_anchor"  # relative scaling with M_F <= 0 or ref(F) <= 0
 
 
 class ScenarioNotApplicable(ValueError):
@@ -93,3 +98,86 @@ class Scenario:
 def per_segment(fills: Mapping[str, SegmentFill], seed: int) -> Scenario:
     """A Scenario that fills each cohort segment with fills[segment], seeded by `seed`."""
     return Scenario(fills, seed)
+
+
+# --- The shared growth rule (scenario_futures B-2) -------------------------------------
+
+VTD_COLS = [vtd_col(n) for n in HORIZONS]
+PREV = dict(zip(HORIZONS, (0, *HORIZONS[:-1])))  # prev(n); prev(7) = 0
+
+
+def check_min_users(min_users: object) -> int:
+    """Return min_users if it is a positive int, else raise ValueError."""
+    if isinstance(min_users, bool) or not isinstance(min_users, int) or min_users < 1:
+        raise ValueError(f"min_users must be a positive int, got {min_users!r}")
+    return min_users
+
+
+def vtd_at(users: pd.DataFrame, n: int) -> pd.Series:
+    """Each user's vtd at horizon n; day 0 is 0 for every user."""
+    return pd.Series(0.0, index=users.index) if n == 0 else users[vtd_col(n)]
+
+
+def segment_of(users: pd.DataFrame) -> str:
+    return str(users["segment"].iloc[0])
+
+
+def frontier(users: pd.DataFrame, min_users: int) -> int | None:
+    """F: the last horizon where at least min_users users are matured, or None."""
+    counts = users[VTD_COLS].notna().sum()
+    matured = [n for n in HORIZONS if counts[vtd_col(n)] >= min_users]
+    return max(matured) if matured else None
+
+
+def require_frontier(users: pd.DataFrame, min_users: int) -> int:
+    """F, or ScenarioNotApplicable(no_frontier) when the segment has none."""
+    f = frontier(users, min_users)
+    if f is None:
+        raise ScenarioNotApplicable(segment_of(users), Reason.NO_FRONTIER)
+    return f
+
+
+def observed_growth(users: pd.DataFrame, f: int) -> dict[int, float]:
+    """growth(n) for n <= F: the same-user mean of vtd_n - vtd_prev(n), over users
+    with a non-NA vtd_n."""
+    growth = {}
+    for n in HORIZONS:
+        if n > f:
+            break
+        step = vtd_at(users, n) - vtd_at(users, PREV[n])
+        growth[n] = float(step[users[vtd_col(n)].notna()].mean())
+    return growth
+
+
+def mean_at(users: pd.DataFrame, n: int) -> float:
+    """M_n: the mean of vtd_n over users with a non-NA vtd_n."""
+    return float(users[vtd_col(n)].mean())
+
+
+def add_growth(users: pd.DataFrame, growth: Mapping[int, float]) -> pd.DataFrame:
+    """Fill every hidden cell with the user's last observed value (0 if none) plus
+    growth(h) for every horizon h after it, up to the cell's horizon. Known cells
+    are unchanged."""
+    out = users.copy()
+    known = users[VTD_COLS]
+    cum = np.cumsum([growth[n] for n in HORIZONS])
+    cum_frame = pd.DataFrame(np.tile(cum, (len(users), 1)), index=users.index, columns=VTD_COLS)
+    # At each cell: the user's last observed value and the cumulative growth at that horizon.
+    last_value = known.ffill(axis=1).fillna(0.0)
+    last_cum = cum_frame.where(known.notna()).ffill(axis=1).fillna(0.0)
+    hidden = known.isna()
+    out[VTD_COLS] = known.where(~hidden, last_value + cum_frame - last_cum)
+    return out
+
+
+def fill_with_growth(
+    users: pd.DataFrame,
+    min_users: int,
+    growth_past: Callable[[pd.DataFrame, int], Mapping[int, float]],
+) -> pd.DataFrame:
+    """The shared rule: observed same-user growth up to F, `growth_past(users, F)`
+    for every horizon after F, then add_growth. Deterministic."""
+    f = require_frontier(users, min_users)
+    growth = observed_growth(users, f)
+    growth.update(growth_past(users, f))
+    return add_growth(users, growth)

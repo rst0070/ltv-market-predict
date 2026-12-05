@@ -106,3 +106,56 @@ class MutatesEvidence(Strategy):
         del evidence.cohort["days_observed"]
         evidence.reference["vtd"] = -1.0
         return curve_of(lambda n: 1.0)
+
+
+def segment_users(users: dict[str, tuple[int, dict[int, float]]], segment: str = "seg_a"):
+    """One segment's rows: {user_id: (days_observed, {horizon: vtd})}. Horizons not
+    given are NA, so pass every horizon up to days_observed."""
+    rows = []
+    for user_id, (days, values) in users.items():
+        row = {"user_id": user_id, "segment": segment, "days_observed": days}
+        row.update({vtd_col(n): values.get(n, float("nan")) for n in HORIZONS})
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def ac2_segment(sign: float = 1.0) -> pd.DataFrame:
+    """scenario_futures AC-2: a (20 days; 1, 3, 4), b (20; 3, 5, 8), c (7; 2), d (3).
+    `sign` = -1 negates every value."""
+    return segment_users(
+        {
+            "a": (20, {7: sign * 1.0, 14: sign * 3.0, 20: sign * 4.0}),
+            "b": (20, {7: sign * 3.0, 14: sign * 5.0, 20: sign * 8.0}),
+            "c": (7, {7: sign * 2.0}),
+            "d": (3, {}),
+        }
+    )
+
+
+def reference_curve(value_at, market: str = "A", segment: str = "seg_a") -> pd.DataFrame:
+    """A reference frame with one curve: vtd = value_at(n) at every horizon, the first
+    half `observed` and the rest `extrapolated`."""
+    return pd.DataFrame(
+        {
+            "market": market,
+            "segment": segment,
+            "horizon_days": list(HORIZONS),
+            "ftd_count": pd.array([100] * len(HORIZONS), dtype="Int64"),
+            "vtd": [float(value_at(n)) for n in HORIZONS],
+            "value_type": ["observed" if i < 8 else "extrapolated" for i in range(len(HORIZONS))],
+        }
+    )
+
+
+def real_truth(fills: dict[str, SegmentFill]):
+    """Build a scenario fixture from the real cohort restricted to `fills`' segments
+    (short names, e.g. "aurora"), each filled by its SegmentFill; return its truth."""
+    from ltv.data import load_cohort, load_reference
+    from ltv.fixtures import scenario_fixture
+    from ltv.scenario.base import per_segment
+
+    cohort, reference = load_cohort(), load_reference()
+    named = {f"segment_{s}": fill for s, fill in fills.items()}
+    cohort = cohort[cohort["segment"].isin(named.keys())].reset_index(drop=True)
+    scenario = per_segment(named, seed=0)
+    return scenario_fixture(cohort, reference, scenario, id=scenario.name).truth

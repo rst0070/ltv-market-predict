@@ -4,7 +4,6 @@ import pandas as pd
 
 from ltv.horizons import HORIZONS, vtd_col
 from ltv.scenario.base import Reason, ScenarioNotApplicable, per_segment
-from ltv.scenario.plateau import Plateau
 from stubs import ConstantFill
 
 
@@ -29,12 +28,12 @@ def raised_by(scenario, cohort):
 def test_scenario_fills__ac_2():
     cohort = cohort_of(["seg_a", "seg_b"])
 
-    missing = raised_by(per_segment({"seg_a": Plateau()}, seed=0), cohort)
+    missing = raised_by(per_segment({"seg_a": ConstantFill()}, seed=0), cohort)
     assert missing is not None
     assert (missing.segment, missing.reason) == ("seg_b", Reason.MISSING_FILL)
     assert missing.reason == "missing_fill"
 
-    fills = {"seg_a": Plateau(), "seg_b": Plateau(), "seg_x": Plateau()}
+    fills = {"seg_a": ConstantFill(), "seg_b": ConstantFill(), "seg_x": ConstantFill()}
     unknown = raised_by(per_segment(fills, seed=0), cohort)
     assert unknown is not None
     assert (unknown.segment, unknown.reason) == ("seg_x", Reason.UNKNOWN_SEGMENT)
@@ -43,7 +42,7 @@ def test_scenario_fills__ac_2():
 
 def test_scenario_fills__ac_3():
     def config(b_fill, seed):
-        return per_segment({"seg_a": Plateau(), "seg_b": b_fill}, seed=seed)
+        return per_segment({"seg_a": ConstantFill(), "seg_b": b_fill}, seed=seed)
 
     base = config(ConstantFill("stub_one"), seed=0)
     same = config(ConstantFill("stub_one"), seed=0)
