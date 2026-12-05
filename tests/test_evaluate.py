@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 from stubs import MalformedOn, MutatesEvidence, ValueUpTo, curve_of, fill_na_with
 
-from ltv.evaluate import SCORE_COLUMNS, Outcome, evaluate
+from ltv.evaluate import SCORE_COLUMNS, DuplicateFixtureId, Outcome, evaluate
 from ltv.fixtures import scenario_fixture
 from ltv.horizons import HORIZONS, vtd_col
 from ltv.strategy import ContractError, Rule
@@ -100,3 +100,14 @@ def test_core_contract__ac_9_in_place_changes_to_evidence_reach_no_other_call():
     pd.testing.assert_frame_equal(fixture.known.reference, _reference())
     pd.testing.assert_frame_equal(cohort, _cohort())
     pd.testing.assert_frame_equal(reference, _reference())
+
+
+def test_duplicate_fixture_ids_are_rejected_before_any_strategy_call():
+    strategy = MalformedOn("none")  # records every segment it is asked for
+    fixtures = (f for f in [_fixture("a"), _fixture("b"), _fixture("a"), _fixture("b")])
+
+    with pytest.raises(DuplicateFixtureId) as err:
+        evaluate(strategy, fixtures)
+
+    assert err.value.ids == ["a", "b"]
+    assert strategy.calls == []

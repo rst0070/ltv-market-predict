@@ -21,6 +21,14 @@ class Outcome(StrEnum):
     ABSTAINED = "abstained"
 
 
+class DuplicateFixtureId(ValueError):
+    """Two or more fixtures share an id. `ids` is the sorted list of duplicated ids."""
+
+    def __init__(self, ids: list[str]):
+        super().__init__(f"duplicate fixture ids: {ids}")
+        self.ids = ids
+
+
 def evaluate(strategy: Strategy, fixtures: Iterable[Fixture]) -> pd.DataFrame:
     """Run `strategy` on every segment of every fixture's truth and score it.
 
@@ -29,7 +37,13 @@ def evaluate(strategy: Strategy, fixtures: Iterable[Fixture]) -> pd.DataFrame:
     the fixture's evidence, so in-place changes reach no other call, the fixture or
     the caller. Every curve goes through check_curve first, and a ContractError
     fails the whole run. Abstentions are rows with outcome ABSTAINED and NA errors.
+    Duplicate fixture ids raise DuplicateFixtureId before any strategy call.
     """
+    fixtures = list(fixtures)
+    ids = [fixture.id for fixture in fixtures]
+    duplicated = sorted({i for i in ids if ids.count(i) > 1})
+    if duplicated:
+        raise DuplicateFixtureId(duplicated)
     rows = []
     for fixture in fixtures:
         cohort = fixture.known.cohort
