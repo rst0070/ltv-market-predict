@@ -42,14 +42,14 @@ def fill_but_leave(user_id: str, horizon: int, fill_value: float = 0.0):
     return fill
 
 
-class ConstantFill(SegmentFill):
-    """A SegmentFill that sets every NA vtd cell to `value`; its name is `name`."""
-
-    def __init__(self, name: str = "stub_constant", value: float = 0.0):
-        self.name, self.value = name, value
+def ConstantFill(name: str = "stub_constant", value: float = 0.0) -> SegmentFill:
+    """A SegmentFill that sets every NA vtd cell to `value`. SegmentFill requires `name`
+    as a class attribute, so each call defines a subclass named `name`."""
 
     def fill(self, users, rng):
-        return fill_na_with(self.value)(users)
+        return fill_na_with(value)(users)
+
+    return type("ConstantFill", (SegmentFill,), {"name": name, "fill": fill})()
 
 
 def curve_of(value_at) -> tuple[HorizonEstimate, ...]:

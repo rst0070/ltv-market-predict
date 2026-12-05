@@ -31,10 +31,21 @@ class ScenarioNotApplicable(ValueError):
 class SegmentFill(ABC):
     """One generator's assumption for one segment.
 
-    `name` is non-blank and encodes the fill's parameters, if it has any.
+    A concrete subclass sets `name` as a non-blank str class attribute, or raises
+    TypeError when it is defined, the same rule Strategy enforces.
     """
 
     name: str
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        still_abstract = any(
+            getattr(getattr(cls, m, None), "__isabstractmethod__", False)
+            for m in SegmentFill.__abstractmethods__
+        )
+        name = getattr(cls, "name", None)
+        if not still_abstract and not (isinstance(name, str) and name.strip()):
+            raise TypeError(f"{cls.__qualname__} must set a non-empty str class attribute 'name'")
 
     @abstractmethod
     def fill(self, users: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
@@ -47,10 +58,13 @@ class Scenario:
     """A `fill` for scenario_fixture: each segment's rows filled by its own SegmentFill."""
 
     def __init__(self, fills: Mapping[str, SegmentFill], seed: int):
+        if seed < 0:
+            raise ValueError(f"seed must be >= 0, got {seed}")
         self._fills = dict(fills)
         self._seed = seed
-        parts = ", ".join(f"{s}={self._fills[s].name}" for s in sorted(self._fills))
-        self.name = f"per_segment(seed={seed}; {parts})"
+        # repr quotes each part, so a separator inside a name cannot make two names equal.
+        pairs = ", ".join(f"{s!r}={self._fills[s].name!r}" for s in sorted(self._fills))
+        self.name = f"per_segment(seed={seed}; {pairs})"
 
     def __call__(self, cohort: pd.DataFrame) -> pd.DataFrame:
         segments = set(cohort["segment"])
@@ -60,13 +74,15 @@ class Scenario:
         if unknown:
             raise ScenarioNotApplicable(min(unknown), Reason.UNKNOWN_SEGMENT)
         positions = pd.Series(np.arange(len(cohort)))
-        parts, order = [], []
+        filled_parts, positions_parts = [], []
         for segment in sorted(segments):
             mask = (cohort["segment"] == segment).to_numpy()
-            parts.append(self._fills[segment].fill(cohort.loc[mask].copy(), self._rng(segment)))
-            order.append(positions[mask])
-        filled = pd.concat(parts)
-        return filled.iloc[np.argsort(pd.concat(order).to_numpy(), kind="stable")]
+            users = cohort.loc[mask].copy()
+            filled_parts.append(self._fills[segment].fill(users, self._rng(segment)))
+            positions_parts.append(positions[mask])
+        # Concatenated by segment; sorting by input position restores the input's row order.
+        filled = pd.concat(filled_parts)
+        return filled.iloc[np.argsort(pd.concat(positions_parts).to_numpy(), kind="stable")]
 
     def _rng(self, segment: str) -> np.random.Generator:
         """A generator seeded by `seed` and the segment alone, so no segment's draws

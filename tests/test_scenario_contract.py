@@ -14,7 +14,7 @@ SHIPPED = [Plateau]
 @pytest.mark.parametrize("generator", SHIPPED, ids=lambda g: g.__name__)
 def test_scenario_fills__ac_1(generator):
     cohort, reference = load_cohort(), load_reference()
-    scenario = per_segment({g: generator() for g in set(cohort["segment"])}, seed=0)
+    scenario = per_segment({segment: generator() for segment in set(cohort["segment"])}, seed=0)
     error = None
     try:
         scenario_fixture(cohort, reference, scenario, id=scenario.name)
