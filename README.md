@@ -21,19 +21,19 @@ The work splits into two questions:
 
 ### Shared preparation (not part of any strategy)
 
-One deterministic function builds Market C's **observed table**: VTD and FTD count per segment × horizon.
+Loading Market C produces a **Cohort**: user-level data where every immature cell (`days_observed < n`) is masked to NA.
 
-- A user contributes to Dn only when `days_observed >= n`. The source has values in later-horizon columns for immature users, and those must be ignored.
-- A segment/horizon is **reliable** when its FTD count is ≥ 500, the production threshold.
+- The source carries a plausible-looking value in every immature cell, and only `days_observed` tells them apart. Masking at load removes this trap once, so "NA" means "not observed yet" everywhere after loading.
+- This step has one correct answer, so it is written once and heavily tested.
 
-This step has one correct answer, so it is written once and heavily tested. Strategies receive its output and do not reimplement it.
+Nothing else is shared. Per-cell counts, means and any support threshold (such as production's 500 FTDs) belong to the strategy that uses them.
 
 ### Strategy contract
 
 Strategies are **reusable**: each one is a general method, not code for a single segment. Each strategy implements one abstract base class:
 
 ```
-Input:  all evidence (Market C observed table + user-level data, Market A/B reference curves), segment id
+Input:  Evidence (Market C Cohort, Market A/B reference curves), segment id
 Output: 17 HorizonEstimates, one per horizon
 ```
 
@@ -63,8 +63,8 @@ A small table maps each segment to the strategy used for it, with a reason. This
 
 Unit tests for the rules, independent of any judgement:
 
-- the maturity filter and FTD counts
-- the 500 threshold
+- the maturity mask at load
+- Baseline's 500 threshold (`min_ftd`)
 - monotonicity, the zero floor, and the final non-decreasing constraint
 - the output contract: 17 horizons, and every `None` has a reason
 
@@ -115,7 +115,7 @@ Extreme VTD users are not removed automatically. Their effect is quantified by c
 
 ```
 data/        brief, data dictionary, parquet inputs (not in git)
-src/         observed table, strategy base class + strategies, fixtures, evaluator
+src/         Cohort load, strategy base class + strategies, fixtures, evaluator
 tests/       integrity tests, fixture guard tests
 notebooks/   analysis notebook
 ai_logs/     AI prompt record
