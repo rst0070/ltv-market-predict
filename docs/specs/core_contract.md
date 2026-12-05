@@ -112,7 +112,7 @@ Strategy (ABC)
 
 Fixture (frozen)
 
-- `id: str`, unique
+- `id: str`, unique. `evaluate` raises `DuplicateFixtureId` (`.ids`: the sorted duplicated ids) before any strategy call when two fixtures share an id.
 - `kind: Literal["backtest", "scenario"]`. `backtest` is reserved for the follow-up spec that builds the backtest builder.
 - `known: Evidence`, what the strategy sees
 - `truth: Mapping[tuple[str, int], tuple[float, int]]`, where (segment, horizon) maps to (true mean, number of users behind it)
@@ -121,7 +121,7 @@ Builder
 
 - `scenario_fixture(cohort, reference, fill: Callable[[Cohort], DataFrame], id: str) -> Fixture`. `fill` returns the same rows and columns with every NA cell filled. A fill that leaves an NA cell or changes a non-NA cell raises `KnownCellModified`. The known part is the input cohort itself. The fill's output is used only to compute truth, and it never reaches a strategy.
 
-ScoreTable (a DataFrame, one row per (fixture, segment, horizon) in that fixture's truth)
+ScoreTable (a DataFrame, one row per (fixture, segment, horizon) in that fixture's truth, ordered by fixture as given, then segment sorted, then horizon ascending; columns in the order below, as `SCORE_COLUMNS`)
 
 | column | meaning |
 |---|---|
@@ -131,7 +131,7 @@ ScoreTable (a DataFrame, one row per (fixture, segment, horizon) in that fixture
 | truth, truth_n | from the fixture |
 | known_ftd_count | non-NA users at that cell in `known.cohort` |
 | abs_err, pct_err | NA when the strategy abstained. `pct_err` = abs_err / abs(truth), NA when truth == 0. |
-| outcome | `valued` or `abstained` |
+| outcome | `Outcome.VALUED` or `Outcome.ABSTAINED` (a `StrEnum`, equal to `"valued"` / `"abstained"`) |
 
 Invariants
 
@@ -199,6 +199,8 @@ AC-9 (B-4) Given a stub strategy that changes `evidence.cohort` in place, when e
 - `check_curve` also rejects an unknown source, a non-number value and ±inf, and `ContractError` carries `.rule`, so that a bad curve fails as a contract error with a name a test can assert on, not as a `TypeError` or a silently accepted value (owner decision in PR #4's review).
 - `evaluate` deep-copies the evidence for each call, because a frozen `Evidence` still holds mutable DataFrames (owner decision in PR #4's review).
 - `scenario_fixture` checks its input with a shared `check_cohort` in `data.py` that raises `CohortError` (`.rule`: `columns`, `immature_value`, `mature_na`) and never masks, and a fill that writes ±inf raises `KnownCellModified` with `Change.NONFINITE` (owner decisions in PR #6's review).
+- `evaluate` rejects duplicate fixture ids with `DuplicateFixtureId`, because it is the only place that sees the whole fixture set, and duplicate ids would make ScoreTable keys ambiguous (owner decision in PR #8's review, option A).
+- In the ScoreTable, NA is a float NaN, an abstention is `value is None`, and `known_ftd_count` is counted on the fixture's own `known.cohort`, not on the copy a strategy received (accepted from #8's merge decision).
 - Stub strategies and stub fills live in `tests/` only, because this spec ships no real logic in `src/`.
 - The project uses uv, pytest and pandas, because uv is already installed and pandas reads the supplied parquet.
 - Carried to the follow-up spec (Baseline + backtest), already agreed here: Baseline takes `min_ftd=500` as its own parameter; `backtest_fixture(cohort, reference, k, truth_min_ftd=500)` shifts `days_observed - k`, drops users below 0, masks again, and takes truth at cells with `ftd_count >= truth_min_ftd` today; Baseline fits its trend as vtd against horizon_days over the monotone-adjusted points.
