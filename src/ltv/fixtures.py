@@ -17,7 +17,7 @@ from ltv.horizons import HORIZONS, vtd_col
 class Change(StrEnum):
     """How a fill broke the scenario guard. KnownCellModified.change is one of these."""
 
-    MODIFIED = "modified"  # a non-NA cell of the input cohort changed
+    MODIFIED = "modified"  # a non-NA cell of the input cohort changed (setting it NA included)
     UNFILLED = "unfilled"  # an NA cell was left NA
     NONFINITE = "nonfinite"  # an NA cell was filled with +/-inf
     SHAPE = "shape"  # the fill's rows (user_id, order) or columns differ from the input
@@ -126,7 +126,9 @@ def _guard(cohort: pd.DataFrame, filled: pd.DataFrame) -> None:
     for column in cohort.columns:
         before, after = cohort[column], filled[column]
         known = before.notna()
-        modified = known & ~(after == before)
+        # A known cell set to NaN or pd.NA compares as False or NA: both count as modified.
+        same = (after == before).fillna(False).astype(bool)
+        modified = known & ~same
         unfilled = ~known & after.isna()
         nonfinite = ~known & after.isin([math.inf, -math.inf])
         for change, bad in (

@@ -19,7 +19,8 @@ class SourceDataError(ValueError):
 class CohortRule(StrEnum):
     """The Cohort invariant rules check_cohort enforces. CohortError.rule is one of these."""
 
-    COLUMNS = "columns"  # days_observed, user_id and every vtd_dN column are present
+    COLUMNS = "columns"  # days_observed, user_id, segment and every vtd_dN column are present
+    SEGMENT = "segment"  # a user's segment is NA
     IMMATURE_VALUE = "immature_value"  # vtd_dN holds a value while days_observed < N
     MATURE_NA = "mature_na"  # vtd_dN is NA while days_observed >= N
 
@@ -46,9 +47,13 @@ def load_cohort(path=COHORT_PATH) -> pd.DataFrame:
 
     The source carries values in immature cells too, so those are masked here.
     A duplicated user_id, a days_observed that is not an int >= 0, or a null in
-    a mature cell raises SourceDataError.
+    a mature cell raises SourceDataError, and so does a missing or wrongly typed
+    user_id, segment or vtd_dN column. vtd_dN columns are returned as float.
     """
     cohort = pd.read_parquet(path)
+    _check_types(cohort, _COHORT_TYPES)
+    for n in HORIZONS:
+        cohort[vtd_col(n)] = cohort[vtd_col(n)].astype("float64")
     _check_users(cohort)
     for n in HORIZONS:
         col = vtd_col(n)
@@ -70,10 +75,14 @@ def check_cohort(cohort: pd.DataFrame) -> None:
 
     Checks only; never masks. load_cohort is the one place the mask is applied.
     """
-    missing = [c for c in ("user_id", "days_observed") if c not in cohort.columns]
+    missing = [c for c in ("user_id", "segment", "days_observed") if c not in cohort.columns]
     missing += [vtd_col(n) for n in HORIZONS if vtd_col(n) not in cohort.columns]
     if missing:
         raise CohortError(CohortRule.COLUMNS, f"missing columns {missing}")
+    no_segment = cohort["segment"].isna()
+    if no_segment.any():
+        user_id = cohort.loc[no_segment, "user_id"].iloc[0]
+        raise CohortError(CohortRule.SEGMENT, f"user {user_id} has no segment", user_id=user_id)
     for n in HORIZONS:
         col = vtd_col(n)
         mature = cohort["days_observed"] >= n
@@ -117,5 +126,46 @@ def _raise_for_days(cohort: pd.DataFrame, bad: pd.Series, problem: str) -> None:
 
 
 def load_reference(path=REFERENCE_PATH) -> pd.DataFrame:
-    """Load the Market A/B reference curves unchanged."""
-    return pd.read_parquet(path)
+    """Load the Market A/B reference curves unchanged.
+
+    A missing or wrongly typed column raises SourceDataError.
+    """
+    reference = pd.read_parquet(path)
+    _check_types(reference, _REFERENCE_TYPES)
+    return reference
+
+
+# column -> (kind, NA allowed). kind is "str", "int" or "real" (numeric, not bool).
+_COHORT_TYPES = {
+    "user_id": ("str", True),  # null user_id checks are out of scope
+    "segment": ("str", True),  # an NA segment is CohortRule.SEGMENT, raised by check_cohort
+    **{vtd_col(n): ("real", True) for n in HORIZONS},
+}
+_REFERENCE_TYPES = {
+    "market": ("str", False),
+    "segment": ("str", False),
+    "horizon_days": ("int", False),
+    "ftd_count": ("int", True),
+    "vtd": ("real", True),
+    "value_type": ("str", True),
+}
+
+
+def _check_types(frame: pd.DataFrame, types: dict[str, tuple[str, bool]]) -> None:
+    """Raise SourceDataError naming the first column that is missing or has the wrong type."""
+    api = pd.api.types
+    for column, (kind, nullable) in types.items():
+        if column not in frame.columns:
+            raise SourceDataError(f"column {column} is missing")
+        values = frame[column]
+        if kind == "str":
+            ok = api.is_string_dtype(values.dtype) or values.dtype == object
+            ok = ok and values.dropna().map(lambda v: isinstance(v, str)).all()
+        elif kind == "int":
+            ok = api.is_integer_dtype(values.dtype) and not api.is_bool_dtype(values.dtype)
+        else:
+            ok = api.is_numeric_dtype(values.dtype) and not api.is_bool_dtype(values.dtype)
+        if not ok:
+            raise SourceDataError(f"column {column} has type {values.dtype}, expected {kind}")
+        if not nullable and values.isna().any():
+            raise SourceDataError(f"column {column} has a null")

@@ -102,6 +102,17 @@ def test_core_contract__ac_9_in_place_changes_to_evidence_reach_no_other_call():
     pd.testing.assert_frame_equal(reference, _reference())
 
 
+def test_core_hardening_reference_copied_per_call():
+    fixture = scenario_fixture(_cohort(), _reference(), fill_na_with(1000.0), id="f")
+    strategy = MutatesEvidence()
+
+    evaluate(strategy, [fixture])
+
+    assert len(strategy.seen_reference) == 2  # seg_a, then seg_b
+    for seen in strategy.seen_reference:
+        pd.testing.assert_frame_equal(seen, _reference())
+
+
 def test_duplicate_fixture_ids_are_rejected_before_any_strategy_call():
     strategy = MalformedOn("none")  # records every segment it is asked for
     fixtures = (f for f in [_fixture("a"), _fixture("b"), _fixture("a"), _fixture("b")])

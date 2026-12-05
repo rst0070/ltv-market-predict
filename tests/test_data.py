@@ -67,14 +67,35 @@ def test_core_contract__ac_3_null_mature_cell_raises(tmp_path):
     assert "vtd_d30" in str(err.value)
 
 
-def test_load_reference_returns_frame_unchanged(tmp_path):
+def _reference_source(**overrides):
     src = pd.DataFrame(
-        {"market": ["A", "B"], "segment": ["s1", "s9"], "horizon": [7, 7], "vtd": [1.0, 2.0]}
+        {
+            "market": ["A", "B"],
+            "segment": ["s1", "s9"],
+            "horizon_days": [7, 7],
+            "ftd_count": pd.array([10, 20], dtype="Int64"),
+            "vtd": [1.0, 2.0],
+            "value_type": ["mean", "mean"],
+        }
     )
+    for column, values in overrides.items():
+        if values is None:
+            src = src.drop(columns=[column])
+        else:
+            src[column] = values
+    return src
+
+
+def _write_reference(tmp_path, src):
     path = tmp_path / "ref.parquet"
     src.to_parquet(path)
+    return path
 
-    pd.testing.assert_frame_equal(load_reference(path), src)
+
+def test_load_reference_returns_frame_unchanged(tmp_path):
+    src = _reference_source()
+
+    pd.testing.assert_frame_equal(load_reference(_write_reference(tmp_path, src)), src)
 
 
 def test_load_cohort_rejects_duplicated_user_id(tmp_path):
@@ -113,3 +134,75 @@ def test_check_cohort_accepts_a_loaded_cohort_and_rejects_missing_columns(tmp_pa
         check_cohort(cohort.drop(columns=[vtd_col(90)]))
 
     assert err.value.rule == CohortRule.COLUMNS
+
+
+@pytest.mark.parametrize(
+    "column, values",
+    [("user_id", [1]), ("segment", [3]), ("vtd_d30", ["12.5"])],
+)
+def test_core_hardening__ac_1_wrongly_typed_cohort_column_raises(tmp_path, column, values):
+    rows = pd.DataFrame([_source_row("u1", 60)])
+    rows[column] = values
+    path = tmp_path / "source.parquet"
+    rows.to_parquet(path)
+
+    with pytest.raises(SourceDataError, match=column):
+        load_cohort(path)
+
+
+def test_core_hardening__ac_2_negative_and_int_vtd_load_as_float(tmp_path):
+    rows = pd.DataFrame([_source_row("u1", 60, vtd_d7=-4.5)])
+    rows["vtd_d14"] = pd.Series([14], dtype="int64")
+    path = tmp_path / "source.parquet"
+    rows.to_parquet(path)
+
+    cohort = load_cohort(path)
+
+    assert cohort.loc[0, "vtd_d7"] == -4.5
+    assert cohort["vtd_d14"].dtype == "float64"
+    assert cohort.loc[0, "vtd_d14"] == 14.0
+
+
+@pytest.mark.parametrize(
+    "column, values",
+    [("horizon_days", ["7", "7"]), ("vtd", ["1.0", "2.0"]), ("market", None)],
+    ids=["horizon_days_str", "vtd_str", "market_missing"],
+)
+def test_core_hardening__ac_3_wrongly_typed_or_missing_reference_column_raises(
+    tmp_path, column, values
+):
+    path = _write_reference(tmp_path, _reference_source(**{column: values}))
+
+    with pytest.raises(SourceDataError, match=column):
+        load_reference(path)
+
+
+def test_core_hardening__ac_4_reference_with_allowed_nulls_is_unchanged(tmp_path):
+    src = _reference_source(
+        ftd_count=pd.array([pd.NA, 20], dtype="Int64"),
+        vtd=[float("nan"), 2.0],
+        value_type=[None, "mean"],
+    )
+
+    pd.testing.assert_frame_equal(load_reference(_write_reference(tmp_path, src)), src)
+
+
+def test_core_hardening__ac_5_na_segment_raises_at_check_and_load(tmp_path):
+    path = _write(tmp_path, [_source_row("u1", 30), _source_row("u2", 30, segment=None)])
+
+    with pytest.raises(CohortError) as err:
+        load_cohort(path)
+    assert (err.value.rule, err.value.user_id) == (CohortRule.SEGMENT, "u2")
+
+    cohort = load_cohort(_write(tmp_path, [_source_row("u1", 30), _source_row("u2", 30)]))
+    cohort["segment"] = cohort["segment"].where(cohort["user_id"] != "u2")
+    with pytest.raises(CohortError) as err:
+        check_cohort(cohort)
+    assert err.value.rule == "segment"
+    assert (err.value.user_id, err.value.horizon) == ("u2", None)
+
+
+@needs_real_data
+def test_core_hardening_real_sources_still_load():
+    load_cohort()
+    load_reference()
