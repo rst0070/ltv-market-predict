@@ -170,7 +170,7 @@ AC-4 (B-2) Given a curve with 16 horizons, or a None value with a source other t
 
 ### PR 3: Fixture type and scenario guard
 Base: PR 2
-Scope: src/ltv/fixtures.py, tests/test_fixtures.py, tests/stubs.py
+Scope: src/ltv/fixtures.py, tests/test_fixtures.py, tests/stubs.py, src/ltv/data.py, tests/test_data.py (`check_cohort` / `CohortError`, added in #6's review by owner decision)
 Budget: 200 lines
 AC-5 (B-3) Given a stub fill that writes values only into NA cells, when a scenario fixture is built, then known.cohort equals the input cohort and truth holds, at every cell, the mean over all filled users of that segment and their count.
 AC-6 (B-3) Given a stub fill that changes one non-NA cell, or leaves one NA cell, when a scenario fixture is built, then KnownCellModified is raised.
@@ -198,6 +198,7 @@ AC-9 (B-4) Given a stub strategy that changes `evidence.cohort` in place, when e
 - Scenario truth covers every cell, and scores carry `known_ftd_count`, because results can then be split by how much support the input had, without building a threshold into the evaluation.
 - `check_curve` also rejects an unknown source, a non-number value and ±inf, and `ContractError` carries `.rule`, so that a bad curve fails as a contract error with a name a test can assert on, not as a `TypeError` or a silently accepted value (owner decision in PR #4's review).
 - `evaluate` deep-copies the evidence for each call, because a frozen `Evidence` still holds mutable DataFrames (owner decision in PR #4's review).
+- `scenario_fixture` checks its input with a shared `check_cohort` in `data.py` that raises `CohortError` (`.rule`: `columns`, `immature_value`, `mature_na`) and never masks, and a fill that writes ±inf raises `KnownCellModified` with `Change.NONFINITE` (owner decisions in PR #6's review).
 - Stub strategies and stub fills live in `tests/` only, because this spec ships no real logic in `src/`.
 - The project uses uv, pytest and pandas, because uv is already installed and pandas reads the supplied parquet.
 - Carried to the follow-up spec (Baseline + backtest), already agreed here: Baseline takes `min_ftd=500` as its own parameter; `backtest_fixture(cohort, reference, k, truth_min_ftd=500)` shifts `days_observed - k`, drops users below 0, masks again, and takes truth at cells with `ftd_count >= truth_min_ftd` today; Baseline fits its trend as vtd against horizon_days over the monotone-adjusted points.
