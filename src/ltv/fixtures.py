@@ -1,5 +1,6 @@
 """Fixtures: what a strategy sees (known) and the truth it is scored against."""
 
+import math
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
@@ -8,6 +9,7 @@ from typing import Literal
 
 import pandas as pd
 
+from ltv.data import check_cohort
 from ltv.evidence import Evidence
 from ltv.horizons import HORIZONS, vtd_col
 
@@ -17,6 +19,7 @@ class Change(StrEnum):
 
     MODIFIED = "modified"  # a non-NA cell of the input cohort changed
     UNFILLED = "unfilled"  # an NA cell was left NA
+    NONFINITE = "nonfinite"  # an NA cell was filled with +/-inf
     SHAPE = "shape"  # the fill's rows (user_id, order) or columns differ from the input
 
 
@@ -25,6 +28,8 @@ class KnownCellModified(ValueError):
 
     - MODIFIED: a non-NA input cell changed; user_id, column and horizon name it.
     - UNFILLED: an NA input cell is still NA; user_id, column and horizon name it.
+    - NONFINITE: an NA input cell was filled with +/-inf; user_id, column and
+      horizon name it.
     - SHAPE: the fill's rows, row order, user_ids or columns differ from the input
       (or it returned no DataFrame); user_id, column and horizon are None and the
       message says what differed.
@@ -64,13 +69,16 @@ def scenario_fixture(
 ) -> Fixture:
     """Build a scenario fixture (B-3).
 
-    `fill` returns the cohort with every NA cell filled. The known part is a
+    The input must satisfy the Cohort invariant (check_cohort raises CohortError
+    before the fill runs). `fill` returns the cohort with every NA cell filled
+    with a finite value. The known part is a
     copy of the input cohort taken at build time, so later edits to the input
     cannot make known and truth disagree. Truth is read-only. The fill's output is used only to compute truth: at
     every (segment, horizon), the mean over all filled users and their count.
-    A fill that changes a known cell, leaves an NA cell, or changes the rows or
-    columns raises KnownCellModified.
+    A fill that changes a known cell, leaves an NA cell, writes +/-inf, or
+    changes the rows or columns raises KnownCellModified.
     """
+    check_cohort(cohort)
     known = cohort.copy()
     filled = fill(known.copy())
     _guard(known, filled)
@@ -120,7 +128,12 @@ def _guard(cohort: pd.DataFrame, filled: pd.DataFrame) -> None:
         known = before.notna()
         modified = known & ~(after == before)
         unfilled = ~known & after.isna()
-        for change, bad in ((Change.MODIFIED, modified), (Change.UNFILLED, unfilled)):
+        nonfinite = ~known & after.isin([math.inf, -math.inf])
+        for change, bad in (
+            (Change.MODIFIED, modified),
+            (Change.UNFILLED, unfilled),
+            (Change.NONFINITE, nonfinite),
+        ):
             if bad.any():
                 user_id = cohort.loc[bad, "user_id"].iloc[0]
                 raise KnownCellModified(change, user_id, column, horizon_of.get(column))

@@ -2,6 +2,7 @@ import pandas as pd
 import pytest
 from stubs import fill_and_change, fill_but_leave, fill_na_with
 
+from ltv.data import CohortError, CohortRule
 from ltv.fixtures import Change, KnownCellModified, scenario_fixture
 from ltv.horizons import HORIZONS, vtd_col
 
@@ -140,3 +141,38 @@ def test_shape_error_message_says_what_differed():
     assert err.value.change == Change.SHAPE
     assert vtd_col(360) in str(err.value)
     assert "None" not in str(err.value)
+
+
+@pytest.mark.parametrize(
+    "user_id, horizon, value, rule",
+    [
+        ("u3", 60, 5.0, CohortRule.IMMATURE_VALUE),  # days_observed 7: unmasked cell
+        ("u1", 30, float("nan"), CohortRule.MATURE_NA),  # days_observed 365
+    ],
+)
+def test_input_cohort_that_breaks_the_cohort_invariant_is_rejected_before_the_fill(
+    user_id, horizon, value, rule
+):
+    cohort = _cohort()
+    cohort.loc[cohort["user_id"] == user_id, vtd_col(horizon)] = value
+    calls = []
+
+    def fill(frame):
+        calls.append(frame)
+        return fill_na_with(FILL)(frame)
+
+    with pytest.raises(CohortError) as err:
+        scenario_fixture(cohort, _reference(), fill, id="bad")
+
+    assert err.value.rule == rule
+    assert (err.value.user_id, err.value.horizon) == (user_id, horizon)
+    assert calls == []
+
+
+def test_fill_that_writes_an_infinite_value_raises():
+    for value in (float("inf"), float("-inf")):
+        with pytest.raises(KnownCellModified) as err:
+            scenario_fixture(_cohort(), _reference(), fill_and_change("u3", 60, value), id="bad")
+
+        assert err.value.change == Change.NONFINITE
+        assert (err.value.user_id, err.value.column, err.value.horizon) == ("u3", vtd_col(60), 60)

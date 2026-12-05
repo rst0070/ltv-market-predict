@@ -3,7 +3,15 @@ import math
 import pandas as pd
 import pytest
 
-from ltv.data import COHORT_PATH, SourceDataError, load_cohort, load_reference
+from ltv.data import (
+    COHORT_PATH,
+    CohortError,
+    CohortRule,
+    SourceDataError,
+    check_cohort,
+    load_cohort,
+    load_reference,
+)
 from ltv.horizons import HORIZONS, vtd_col
 
 needs_real_data = pytest.mark.skipif(
@@ -95,3 +103,13 @@ def test_load_cohort_accepts_whole_float_days_observed_as_int(tmp_path):
 
     assert cohort["days_observed"].dtype == "int64"
     assert cohort.loc[0, "days_observed"] == 30
+
+
+def test_check_cohort_accepts_a_loaded_cohort_and_rejects_missing_columns(tmp_path):
+    cohort = load_cohort(_write(tmp_path, [_source_row("u1", 30), _source_row("u2", 400)]))
+    check_cohort(cohort)
+
+    with pytest.raises(CohortError) as err:
+        check_cohort(cohort.drop(columns=[vtd_col(90)]))
+
+    assert err.value.rule == CohortRule.COLUMNS
