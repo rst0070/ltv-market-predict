@@ -3,7 +3,9 @@
 import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Literal
+from enum import StrEnum
+from numbers import Real
+from typing import Literal, get_args
 
 from ltv.evidence import Evidence
 from ltv.horizons import HORIZONS
@@ -11,8 +13,27 @@ from ltv.horizons import HORIZONS
 Source = Literal["observed", "c_extrapolated", "reference", "combined", "unavailable"]
 
 
+SOURCES = frozenset(get_args(Source))
+
+
+class Rule(StrEnum):
+    """The curve rules check_curve enforces. ContractError.rule is one of these."""
+
+    HORIZONS = "horizons"  # 17 horizons, in HORIZONS order
+    SOURCE = "source"  # source is one of the five Source values
+    VALUE_TYPE = "value_type"  # value is None or a real number (not bool, not str)
+    UNAVAILABLE = "unavailable"  # value is None exactly when source == "unavailable"
+    REASON = "reason"  # reason is a non-blank str
+    NAN = "nan"  # value is not NaN
+    INF = "inf"  # value is finite
+
+
 class ContractError(ValueError):
-    """A curve breaks the strategy contract."""
+    """A curve breaks the strategy contract. `rule` names the first violated Rule."""
+
+    def __init__(self, rule: Rule, message: str):
+        super().__init__(f"{rule}: {message}")
+        self.rule = rule
 
 
 @dataclass(frozen=True)
@@ -49,14 +70,22 @@ def check_curve(curve: Curve) -> None:
     """Raise ContractError naming the first violated rule (B-2)."""
     horizons = tuple(e.horizon for e in curve)
     if horizons != HORIZONS:
-        raise ContractError(f"horizons: expected {HORIZONS}, got {horizons}")
+        raise ContractError(Rule.HORIZONS, f"expected {HORIZONS}, got {horizons}")
     for e in curve:
+        at = f"at horizon {e.horizon}"
+        if e.source not in SOURCES:
+            raise ContractError(Rule.SOURCE, f"{at}, source {e.source!r} is not one of {sorted(SOURCES)}")
+        if e.value is not None and (isinstance(e.value, bool) or not isinstance(e.value, Real)):
+            raise ContractError(Rule.VALUE_TYPE, f"{at}, value {e.value!r} is not None or a real number")
         if (e.value is None) != (e.source == "unavailable"):
             raise ContractError(
-                f"unavailable: at horizon {e.horizon}, value is None exactly when "
-                f"source is 'unavailable' (value={e.value!r}, source={e.source!r})"
+                Rule.UNAVAILABLE,
+                f"{at}, value must be None exactly when source is 'unavailable' "
+                f"(value={e.value!r}, source={e.source!r})",
             )
-        if not e.reason.strip():
-            raise ContractError(f"reason: empty reason at horizon {e.horizon}")
+        if not isinstance(e.reason, str) or not e.reason.strip():
+            raise ContractError(Rule.REASON, f"{at}, reason {e.reason!r} is empty or not a str")
         if e.value is not None and math.isnan(e.value):
-            raise ContractError(f"NaN: value is NaN at horizon {e.horizon}")
+            raise ContractError(Rule.NAN, f"{at}, value is NaN")
+        if e.value is not None and math.isinf(e.value):
+            raise ContractError(Rule.INF, f"{at}, value is {e.value}")
