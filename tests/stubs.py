@@ -79,15 +79,18 @@ class MalformedOn(Strategy):
 
 
 class MutatesEvidence(Strategy):
-    """Records a copy of the cohort it was given, then changes the evidence in place."""
+    """Records a copy of the cohort and reference it was given, then changes the
+    evidence in place."""
 
     name = "stub_mutates_evidence"
 
     def __init__(self):
         self.seen: list[pd.DataFrame] = []
+        self.seen_reference: list[pd.DataFrame] = []
 
     def estimate(self, evidence, segment):
         self.seen.append(evidence.cohort.copy())
+        self.seen_reference.append(evidence.reference.copy())
         evidence.cohort[VTD_COLS] = -1.0
         del evidence.cohort["days_observed"]
         evidence.reference["vtd"] = -1.0

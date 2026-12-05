@@ -1,6 +1,6 @@
 import pandas as pd
 import pytest
-from stubs import fill_and_change, fill_but_leave, fill_na_with
+from stubs import VTD_COLS, fill_and_change, fill_but_leave, fill_na_with
 
 from ltv.data import CohortError, CohortRule
 from ltv.fixtures import Change, KnownCellModified, scenario_fixture
@@ -176,3 +176,48 @@ def test_fill_that_writes_an_infinite_value_raises():
 
         assert err.value.change == Change.NONFINITE
         assert (err.value.user_id, err.value.column, err.value.horizon) == ("u3", vtd_col(60), 60)
+
+
+def test_core_hardening__ac_5_na_segment_is_rejected_before_the_fill():
+    cohort = _cohort()
+    cohort.loc[cohort["user_id"] == "u4", "segment"] = None
+    calls = []
+
+    def fill(frame):
+        calls.append(frame)
+        return fill_na_with(FILL)(frame)
+
+    with pytest.raises(CohortError) as err:
+        scenario_fixture(cohort, _reference(), fill, id="bad")
+
+    assert err.value.rule == CohortRule.SEGMENT
+    assert (err.value.user_id, err.value.horizon) == ("u4", None)
+    assert calls == []
+
+
+def _as_dtype(fill, dtype):
+    def wrapped(frame):
+        out = fill(frame)
+        out[VTD_COLS] = out[VTD_COLS].astype(dtype)
+        return out
+
+    return wrapped
+
+
+@pytest.mark.parametrize("dtype", ["Float64", "float64"])
+def test_core_hardening__ac_6_fill_that_blanks_a_known_cell_raises(dtype):
+    for blank in (pd.NA, float("nan")):
+
+        def blanking(frame, blank=blank):
+            out = _as_dtype(fill_na_with(FILL), dtype)(frame)
+            out.loc[out["user_id"] == "u1", vtd_col(90)] = blank
+            return out
+
+        with pytest.raises(KnownCellModified) as err:
+            scenario_fixture(_cohort(), _reference(), blanking, id="bad")
+
+        assert err.value.change == Change.MODIFIED
+        assert (err.value.user_id, err.value.column, err.value.horizon) == ("u1", vtd_col(90), 90)
+
+    fixture = scenario_fixture(_cohort(), _reference(), _as_dtype(fill_na_with(FILL), dtype), id="ok")
+    assert len(fixture.truth) == 2 * len(HORIZONS)
