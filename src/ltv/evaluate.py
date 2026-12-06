@@ -85,3 +85,71 @@ def _score(estimate: HorizonEstimate, truth: float) -> dict:
         "pct_err": abs_err / abs(truth) if truth != 0 else nan,
         "outcome": Outcome.VALUED,
     }
+
+
+CURVE_COLUMNS = (
+    "fixture_id", "kind", "segment", "strategy", "cells", "abstained", "min_truth_n", "wape", "bias",
+)
+SUMMARY_COLUMNS = ("curves", "scored", "min_truth_n", "median_wape", "median_bias", "share_too_high")
+
+
+def curve_scores(scores: pd.DataFrame) -> pd.DataFrame:
+    """One row per predicted curve (fixture, segment, strategy) of a ScoreTable.
+
+    Over the curve's hidden horizons:
+        wape = sum |estimate - truth| / sum |truth|   (how far off, as a share of the true value)
+        bias = sum (estimate - truth) / sum |truth|    (positive = too high)
+    A curve with any abstained horizon, or whose truth sums to 0, gets NaN for both,
+    so leaving hard horizons blank cannot lower the score. min_truth_n is the user
+    count behind the curve's thinnest truth cell: a low one means a noisy yardstick.
+    """
+    rows = []
+    keys = ["fixture_id", "kind", "segment", "strategy"]
+    for key, cells in scores.groupby(keys, sort=False):
+        abstained = int((cells["outcome"] == Outcome.ABSTAINED).sum())
+        scale = cells["truth"].abs().sum()
+        if abstained or scale == 0:
+            wape = bias = float("nan")
+        else:
+            wape = float(cells["abs_err"].sum() / scale)
+            bias = float((cells["estimate"] - cells["truth"]).sum() / scale)
+        rows.append(dict(zip(keys, key)) | {
+            "cells": len(cells), "abstained": abstained,
+            "min_truth_n": int(cells["truth_n"].min()), "wape": wape, "bias": bias,
+        })
+    return pd.DataFrame(rows, columns=list(CURVE_COLUMNS))
+
+
+def by_segment(curves: pd.DataFrame) -> pd.DataFrame:
+    """The main figure: per (segment, kind, strategy), the median WAPE over that
+    segment's scored curves. Lower is better.
+
+    Strategies are chosen per segment, so this is the table a choice is made from.
+    `curves` counts every curve, `scored` only those with a WAPE (no abstention);
+    `min_truth_n` is the fewest users behind any truth cell of the group's curves;
+    `share_too_high` is the share of scored curves with bias > 0.
+    """
+    return _summarize(curves, ["segment", "kind", "strategy"])
+
+
+def overall(curves: pd.DataFrame) -> pd.DataFrame:
+    """Per (kind, strategy), the median WAPE over all segments' curves. A reference
+    only: no segment's strategy is chosen from it."""
+    return _summarize(curves, ["kind", "strategy"])
+
+
+def _summarize(curves: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
+    rows = {}
+    for key, group in curves.groupby(keys):
+        scored = group.dropna(subset=["wape"])
+        rows[key] = {
+            "curves": len(group),
+            "scored": len(scored),
+            "min_truth_n": int(group["min_truth_n"].min()),
+            "median_wape": scored["wape"].median(),
+            "median_bias": scored["bias"].median(),
+            "share_too_high": (scored["bias"] > 0).mean() if len(scored) else float("nan"),
+        }
+    table = pd.DataFrame.from_dict(rows, orient="index", columns=list(SUMMARY_COLUMNS))
+    table.index = pd.MultiIndex.from_tuples(table.index, names=keys)
+    return table

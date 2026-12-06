@@ -28,6 +28,20 @@ Loading Market C produces a **Cohort**: user-level data where every immature cel
 
 Each segment is then reduced to its **points**: the matured-user count and mean VTD at each horizon. This is also one correct answer, and it is the form in which both C and the A/B curves can reach the same strategy. Any support threshold (such as production's 500 FTDs) belongs to the strategy that uses it.
 
+### Support rule: 500 FTDs
+
+The brief's support threshold is applied differently to strategy input and to test truth:
+
+| Data | Used by a strategy (backtest and final prediction) | Used as test truth |
+|---|---|---|
+| Markets A/B | only points with ≥ 500 FTDs (the curves were built on this rule) | only `observed` points with ≥ 500 FTDs |
+| Market C | only points with ≥ 500 FTDs, the same rule as A/B | **every** horizon with at least one matured user, no FTD filter |
+
+- **Strategies filter C** because a mean of a few hundred users or fewer is too noisy to fit a curve on. For example, fjord's raw mean is 30 at D60 and 6 at D90. The backtest applies the same filter, so it tests exactly what the final prediction does.
+- **C truth is not filtered** because it is what C's users actually did, not an estimate. Leaving it out would only hide real data from the yardstick. It is the only C check for ember, fjord, grove and harbor, which never reach 500 FTDs.
+- **Thin truth is weak evidence.** Each score carries the user count of its thinnest truth cell (`min_truth_n`), and a figure resting on tens of users is read as a hint, not a verdict. For example, borealis's D240 truth is +210 on 69 users, right after −33 at D210.
+- The maturity mask (`days_observed >= n`) is separate and always applies.
+
 ### Strategy contract
 
 Strategies are **reusable**: each one is a general method, not code for a single segment. Each strategy implements one abstract base class:
@@ -51,11 +65,12 @@ Every value records where it came from, and every missing value records why. Thi
 ### Strategies
 
 - **Baseline**: the existing production methodology from the brief. Reliable observed points, then a monotonicity constraint, then a linear trend (only with ≥ 4 reliable points), extrapolation floored at 0, then a final non-decreasing constraint. It is both a candidate and the benchmark every other strategy must beat.
+- **Flat**: a reference, not a candidate. It carries the last reliable value forward, which sets the do-nothing bar for the main figure.
 - **Further strategies** (for example, using A/B curve shapes for C's unsupported horizons) are added as the evidence suggests.
 
 ### Segment assignment
 
-A small table maps each segment to the strategy used for it, with a reason. This table is the "recommended approach by segment" deliverable.
+A small table maps each segment to the strategy used for it, with its main figure and a reason. This table is the "recommended approach by segment" deliverable.
 
 ## 2. Checking the logic
 
@@ -80,7 +95,7 @@ One evaluator runs any strategy on any fixture and scores its output against the
 
 | Test | Strategy input | Truth | What it shows |
 |---|---|---|---|
-| **C backtest** | Real C with the snapshot moved back k days (`days_observed - k`) | Today's C mean, at horizons reliable today (≥ 500 FTDs) but not before the shift | Accuracy on C's own users; short to mid horizons; only the segments that reach 500 FTDs (aurora, borealis, cobalt, dune) |
+| **C backtest** | Real C with the snapshot moved back k days (`days_observed - k`) | What C's users really did today, at every horizon that was below 500 FTDs before the shift (no FTD filter on the truth) | Accuracy on C's own users, for all eight segments; long horizons only on few users |
 | **A/B mask** | A mature A/B curve kept through some horizon; the rest hidden | The hidden points that are `observed` with ≥ 500 FTDs, never `extrapolated` ones | Accuracy at long horizons (to D360), assuming C's curves continue the way A/B's did |
 
 Rules for fixtures:
@@ -89,16 +104,44 @@ Rules for fixtures:
 - **No leak.** In an A/B mask fixture the strategy's reference excludes the whole target curve. It still sees the same segment in the other market, so the test can also judge borrowing from A/B.
 - **No circular truth.** A/B `extrapolated` values were produced by Baseline itself, so they are never truth.
 
-Limitation: ember, fjord, grove and harbor never reach 500 FTDs in C, so the C backtest says nothing about them. Their recommendation rests on the A/B mask test and on reference evidence, and the summary states this.
+Limitation: ember, fjord, grove and harbor never reach 500 FTDs in C, so a strategy cannot use their C data, and their C truth rests on 5 to 393 users. Their recommendation leans on the A/B mask test and on reference evidence, and the summary states this.
 
-### What "better than baseline" means
+### Main figure: median WAPE per segment
 
-Filling more horizons is not better on its own, because a wrong value is worse than a value left blank with a reason. Strategies are compared with Baseline on:
+The best strategy is chosen **per segment**, not one strategy for all segments. So the main figure is read one segment at a time: how far that segment's predicted curves are from the real ones, on each test.
 
-- **Accuracy**: error against the truth on C backtest and A/B mask fixtures.
-- **Behaviour**: the share of cases handled correctly, including correct abstention (`None` with a reason).
+For each predicted curve, over its hidden horizons only:
 
-Strategies are improved one change at a time by rerunning the same evaluation, so every improvement shows up as a measured change.
+```
+WAPE = Σ |estimate − truth| / Σ |truth|     how far off, as a share of the true value
+bias = Σ (estimate − truth) / Σ |truth|     positive = too high
+```
+
+**The main figure is the median WAPE of a segment's curves, per test** (`by_segment` in `src/ltv/evaluate.py`). A value of 0.21 means that segment's typical hidden curve is off by 21% of its true value.
+
+- **Lower is better, segment by segment.** For each segment, the goal is to start from Baseline's figure and find a strategy that makes it smaller. A change helps a segment when it lowers that segment's figure on one test without raising it on the other. The winning strategy and its figure go into the segment assignment table.
+- **Flat is the floor.** The `Flat` strategy carries the last reliable value forward, which is the simplest possible guess. A strategy whose figure is above Flat's adds nothing for that segment.
+- **What each test means for a segment.** The C backtest scores C's own users. The A/B figure uses the same segment's A and B curves, so it scores the *method* on that segment's mature shape, not C's data.
+- **It has no units,** so segments can be compared. **It weights horizons by their true value,** so one horizon whose truth is near 0 cannot dominate. **No floor on the denominator:** a segment worth about 0 and predicted at 26 should score badly.
+- **Abstaining does not help.** A curve with any blank horizon gets no WAPE and is counted as not scored.
+- **The median over all segments** (`overall`) is shown for reference only. No segment's strategy is chosen from it.
+
+Starting point (`notebooks/02_baseline_on_two_tests.ipynb`), median WAPE, Baseline vs Flat. The user count is the thinnest truth cell behind the figure.
+
+| segment | C backtest (4 curves) | C truth users | A/B mask (curves) |
+|---|---|---|---|
+| aurora | 0.44 vs 0.15 | 615 | 0.21 vs 0.54 (10) |
+| borealis | 1.14 vs 1.07 | 69 | 0.18 vs 0.55 (5) |
+| cobalt | 2.86 vs 1.58 | 58 | 0.06 vs 0.31 (1) |
+| dune | 0.33 vs 0.21 | 116 | 0.46 vs 0.36 (10) |
+| ember | no value | 48 | 0.18 vs 0.55 (10) |
+| fjord | no value | 33 | 0.41 vs 0.44 (5) |
+| grove | no value | 6 | no truth |
+| harbor | no value | 5 | 0.32 vs 0.60 (5) |
+
+"No value" means the C truth exists but Baseline and Flat both leave the curve blank, because no C point reaches 500 FTDs. These curves are open for a strategy that can fill them, for example from the segment's A/B shape. With 4 overlapping curves per segment and thin truth, differences smaller than about 0.2 on the C side are noise.
+
+Strategies are improved one change at a time by rerunning the same evaluation, so every improvement shows up as a change in a segment's figure.
 
 ### Extreme values
 

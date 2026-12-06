@@ -20,8 +20,8 @@ REFERENCE = reference_curve("A", "seg_a", ["observed"] * 17, [1000] * 17)
 
 
 def _backtest(k, id=None):
-    # truth_min_ftd=1: truth is every horizon a user reached only after the shift
-    return backtest_fixture(cohort_of(USERS), REFERENCE, k=k, truth_min_ftd=1, id=id)
+    # hidden_below=1: truth is every horizon a user reached only after the shift
+    return backtest_fixture(cohort_of(USERS), REFERENCE, k=k, hidden_below=1, id=id)
 
 
 def test_two_tests__b6_one_row_per_truth_cell_valued_and_abstained():

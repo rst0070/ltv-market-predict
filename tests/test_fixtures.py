@@ -26,7 +26,7 @@ def _counts(points):
 
 
 def test_two_tests__b3_backtest_sees_the_shifted_cohort():
-    fixture = backtest_fixture(cohort_of(USERS), TINY_REFERENCE, k=30, truth_min_ftd=2)
+    fixture = backtest_fixture(cohort_of(USERS), TINY_REFERENCE, k=30, hidden_below=2, truth_min_ftd=2)
 
     assert fixture.kind == "backtest"
     assert fixture.id == "backtest_k30"
@@ -42,7 +42,7 @@ def test_two_tests__b3_backtest_sees_the_shifted_cohort():
 
 
 def test_two_tests__b3_backtest_truth_is_today_where_hidden_before_the_shift():
-    fixture = backtest_fixture(cohort_of(USERS), TINY_REFERENCE, k=30, truth_min_ftd=2)
+    fixture = backtest_fixture(cohort_of(USERS), TINY_REFERENCE, k=30, hidden_below=2, truth_min_ftd=2)
 
     # today seg a: 90 has u1, u2, u6 (3 >= 2); shifted: 0 at 90 (< 2). 60 and below
     # had >= 2 before the shift, 120 has 0 today.
@@ -53,7 +53,7 @@ def test_two_tests__b3_backtest_truth_is_today_where_hidden_before_the_shift():
 
 def test_two_tests__b3_backtest_does_not_change_or_follow_its_inputs():
     cohort, reference = cohort_of(USERS), TINY_REFERENCE.copy()
-    fixture = backtest_fixture(cohort, reference, k=30, truth_min_ftd=2)
+    fixture = backtest_fixture(cohort, reference, k=30, hidden_below=2, truth_min_ftd=2)
     pd.testing.assert_frame_equal(cohort, cohort_of(USERS))
 
     reference.loc[0, "vtd"] = -999.0
@@ -70,14 +70,30 @@ def test_two_tests__b3_backtest_rejects_a_bad_cohort_or_k():
             backtest_fixture(cohort_of(USERS), TINY_REFERENCE, k=k)
 
 
-def test_two_tests__b3_backtest_on_real_c_scores_only_newly_reliable_cells():
+def test_two_tests__b3_hidden_and_truth_thresholds_are_separate():
+    # three users reach D90 today, one of them D120; 60 days ago they were at 30 and 60
+    users = [("p", "a", 90, 0.0), ("q", "a", 90, 1.0), ("r", "a", 120, 2.0)]
+
+    strict = backtest_fixture(cohort_of(users), TINY_REFERENCE, k=60, hidden_below=3, truth_min_ftd=3)
+    loose = backtest_fixture(cohort_of(users), TINY_REFERENCE, k=60, hidden_below=3, truth_min_ftd=1)
+
+    # before the shift: 3 users at D7..D30, 1 user at D40..D60 -> hidden from D40
+    assert sorted(n for _, n in strict.truth) == [40, 50, 60, 90]
+    assert sorted(n for _, n in loose.truth) == [40, 50, 60, 90, 120]
+    assert loose.truth[("a", 120)] == (pytest.approx(122.0), 1)
+
+
+def test_two_tests__b3_backtest_defaults_hide_below_500_and_keep_every_truth():
     fixture = backtest_fixture(load_cohort(), load_reference(), k=60)
     segments = {segment for segment, _ in fixture.truth}
-    assert segments <= {"segment_aurora", "segment_borealis", "segment_cobalt", "segment_dune"}
-    assert fixture.truth
+    # every segment has truth now, including those that never reach 500 FTDs
+    assert {"segment_ember", "segment_fjord"} <= segments
     for (segment, n), (_, truth_n) in fixture.truth.items():
-        assert truth_n >= 500
+        assert truth_n >= 1
         assert _counts(fixture.known[segment].target)[n] < 500
+
+    strict = backtest_fixture(load_cohort(), load_reference(), k=60, truth_min_ftd=500)
+    assert {s for s, _ in strict.truth} <= {"segment_aurora", "segment_borealis", "segment_cobalt", "segment_dune"}
 
 
 # --- A/B mask ---------------------------------------------------------------

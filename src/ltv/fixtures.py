@@ -2,8 +2,8 @@
 
 Two kinds, both with real data as truth (docs/specs/two_tests.md):
 
-- backtest: Market C with the snapshot moved back k days; truth is today's C at
-  horizons that became reliable since.
+- backtest: Market C with the snapshot moved back k days; truth is what C's users
+  really did today, at horizons that were below the strategy's support bar before.
 - ab_mask: a mature A/B curve kept through some horizon; truth is its hidden
   observed points.
 """
@@ -36,15 +36,22 @@ def backtest_fixture(
     cohort: pd.DataFrame,
     reference: pd.DataFrame,
     k: int,
-    truth_min_ftd: int = 500,
+    hidden_below: int = 500,
+    truth_min_ftd: int = 1,
     id: str | None = None,
 ) -> Fixture:
     """C as it was k days ago (B-3).
 
     Every user's days_observed drops by k; users below 0 are dropped, and cells that
     become immature are masked. Each segment's strategy input is its shifted points
-    and the whole reference. Truth is today's mean and count wherever today's count
-    is >= truth_min_ftd and the shifted count is below it.
+    and the whole reference. Truth is today's mean and count wherever the shifted
+    count is below hidden_below (the support bar a strategy uses on C, so the cell
+    was not usable then) and today's count is >= truth_min_ftd.
+
+    The two thresholds do different jobs. hidden_below matches the 500-FTD rule
+    strategies apply when predicting. truth_min_ftd defaults to 1: the truth is what
+    the users really did, so no real data is left out of it. Thin truth cells are
+    noisy; their count travels with them as truth_n.
     """
     if isinstance(k, bool) or not isinstance(k, int) or k < 1:
         raise ValueError(f"k must be a positive int, got {k!r}")
@@ -62,7 +69,7 @@ def backtest_fixture(
         today, before = cohort_points(cohort, segment), cohort_points(shifted, segment)
         known[segment] = Evidence(segment, before, reference)
         for n, count, mean, count_before in zip(HORIZONS, today.ftd_count, today.mean, before.ftd_count):
-            if count >= truth_min_ftd and count_before < truth_min_ftd:
+            if count >= truth_min_ftd and count_before < hidden_below:
                 truth[(segment, n)] = (mean, count)
     return Fixture(
         id=id or f"backtest_k{k}",
