@@ -12,8 +12,8 @@ imports only the shared core (Baseline, the contract), never another segment's f
    chain that market's factors forward until its first missing factor. Each later
    horizon takes the lower of that and Baseline's line, so the curve never goes above
    Baseline (cobalt's line is already too high on every C backtest curve).
-3. Past the shape (no observed reference growth), Baseline's line is kept (pending owner
-   decision), and the reason says so. When C's last reliable mean is below the running
+3. Past the shape (no observed reference growth), Baseline's line is kept (owner decision
+   D1, docs/decisions.md), and the reason says so. When C's last reliable mean is below the running
    max, the reason also says that C's own reliable data have not grown since the peak.
    Where there is no line, the horizon is unavailable.
 4. A running max over the whole curve, as in production.
@@ -151,6 +151,6 @@ class Cobalt(Strategy):
             past = f"{market} has no observed growth from D{last}"
         if line is not None:
             return HorizonEstimate(n, line, "c_extrapolated",
-                                   f"{why}; {past}: Baseline's line, kept pending owner decision{held}")
+                                   f"{why}; {past}: Baseline's line, kept by owner decision D1{held}")
         return HorizonEstimate(n, None, "unavailable",
                                f"{why}; {past}, and no Baseline line (< {self.min_points} reliable points)")

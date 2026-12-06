@@ -47,14 +47,14 @@ def test_without_reference_it_is_baseline_and_says_so():
     ev = _evidence(C_COUNTS, C_MEANS)
     curve = Dune().estimate(ev)
     assert [e.value for e in curve] == [e.value for e in Baseline().estimate(ev)]
-    assert "no usable reference curve" in curve[4].reason and "pending owner decision" in curve[4].reason
+    assert "no usable reference curve" in curve[4].reason and "kept by owner decision D1" in curve[4].reason
 
 
 def test_slower_reference_growth_is_borrowed_below_the_line():
     curve = Dune().estimate(_evidence(C_COUNTS, C_MEANS, _ref("A", PLATEAU)))
     assert [e.value for e in curve[4:7]] == pytest.approx([4.4, 4.4, 4.4])
     assert curve[4].source == "combined" and "A's observed growth (4.4000), below Baseline's line" in curve[4].reason
-    assert "past A's last observed growth (D60)" in curve[7].reason and "pending owner decision" in curve[7].reason
+    assert "past A's last observed growth (D60)" in curve[7].reason and "kept by owner decision D1" in curve[7].reason
 
 
 def test_faster_reference_growth_is_capped_by_the_line():

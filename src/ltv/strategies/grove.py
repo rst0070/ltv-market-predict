@@ -9,7 +9,7 @@ imports only the shared core (Baseline, the contract), never another segment's f
    horizon, over the markets that have one. Only `observed` reference points with
    >= ref_min_ftd FTDs count, so extrapolated rows (made by Baseline) and thin rows are
    never borrowed. When only one market has the value, the reason says so.
-3. Where no market has such a value, Baseline's line is kept (pending owner decision);
+3. Where no market has such a value, Baseline's line is kept (owner decision D1, docs/decisions.md);
    where there is no line either, the horizon is unavailable. Either way the reason says
    what the reference lacks at that horizon: no curve for the segment, a value on too
    few FTDs (named, with its count), an extrapolated value, or no value at all.
@@ -111,7 +111,7 @@ class Grove(Strategy):
         gap = reference_gap(evidence.reference, evidence.segment, n, self.ref_min_ftd)
         if line is not None:
             return HorizonEstimate(n, line, "c_extrapolated",
-                                   f"{why}; {gap}: Baseline's line, kept pending owner decision")
+                                   f"{why}; {gap}: Baseline's line, kept by owner decision D1")
         return HorizonEstimate(n, None, "unavailable",
                                f"{why}; {gap}; and no Baseline line "
                                f"({reliable} reliable points < min_points {self.min_points})")

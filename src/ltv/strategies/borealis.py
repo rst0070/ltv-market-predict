@@ -13,8 +13,8 @@ imports only the shared core (Baseline, the contract), never another segment's f
 3. Each later horizon with a shape value takes it. The shape is not capped by Baseline's
    line: when the running max holds a plateau, a line fitted on it has almost no slope,
    so capping would only return the plateau.
-4. Past the shape (no observed reference growth), Baseline's line is kept (pending owner
-   decision), and the reason says so. Where neither exists, the horizon is unavailable.
+4. Past the shape (no observed reference growth), Baseline's line is kept (owner decision
+   D1, docs/decisions.md), and the reason says so. Where neither exists, the horizon is unavailable.
 5. A running max over the whole curve, as in production.
 """
 
@@ -128,6 +128,6 @@ class Borealis(Strategy):
             past = f"{market} has no observed growth from D{last}"
         if line is not None:
             return HorizonEstimate(n, line, "c_extrapolated",
-                                   f"{why}; {past}: Baseline's line, kept pending owner decision")
+                                   f"{why}; {past}: Baseline's line, kept by owner decision D1")
         return HorizonEstimate(n, None, "unavailable",
                                f"{why}; {past}, and no Baseline line (< {self.min_points} reliable points)")

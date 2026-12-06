@@ -9,7 +9,7 @@ imports only the shared core (Baseline, the contract), never another segment's f
    >= ref_min_ftd FTDs count, so extrapolated rows (made by Baseline) are never borrowed.
    This is a level, not a shape: it needs no reliable C point to anchor on. When only
    one market has the value, the reason says so (nothing cross-checks it).
-3. Where no market has such a value, Baseline's line is kept (pending owner decision),
+3. Where no market has such a value, Baseline's line is kept (owner decision D1, docs/decisions.md),
    and the reason says so. Where there is no line either, the horizon is unavailable.
 4. A running max over the whole curve, as in production.
 """
@@ -81,6 +81,6 @@ class Fjord(Strategy):
         past = "no reference curve for this segment" if not levels else f"no observed reference value at D{n}"
         if line is not None:
             return HorizonEstimate(n, line, "c_extrapolated",
-                                   f"{why}; {past}: Baseline's line, kept pending owner decision")
+                                   f"{why}; {past}: Baseline's line, kept by owner decision D1")
         return HorizonEstimate(n, None, "unavailable",
                                f"{why}; {past}, and no Baseline line (< {self.min_points} reliable points)")

@@ -120,6 +120,7 @@ bias = Σ (estimate − truth) / Σ |truth|     positive = too high
 **The main figure is the median WAPE of a segment's curves, per test** (`by_segment` in `src/ltv/evaluate.py`). A value of 0.21 means that segment's typical hidden curve is off by 21% of its true value.
 
 - **Lower is better, segment by segment.** For each segment, the goal is to start from Baseline's figure and find a strategy that makes it smaller. A change helps a segment when it lowers that segment's figure on one test without raising it on the other. The winning strategy and its figure go into the segment assignment table.
+- **Acceptance** follows owner decision D7 in [docs/decisions.md](docs/decisions.md): a real gain is required (C backtest at least 0.10 lower, or A/B mask lower), neither test may rise by more than 0.05, and a blank curve is not counted as a failure. The other owner decisions (D1 to D8) are recorded there too.
 - **Flat is the floor.** The `Flat` strategy carries the last reliable value forward, which is the simplest possible guess. A strategy whose figure is above Flat's adds nothing for that segment.
 - **What each test means for a segment.** The C backtest scores C's own users. The A/B figure uses the same segment's A and B curves, so it scores the *method* on that segment's mature shape, not C's data.
 - **It has no units,** so segments can be compared. **It weights horizons by their true value,** so one horizon whose truth is near 0 cannot dominate. **No floor on the denominator:** a segment worth about 0 and predicted at 26 should score badly.
@@ -145,7 +146,7 @@ Strategies are improved one change at a time by rerunning the same evaluation, s
 
 ### Extreme values
 
-Extreme VTD users are not removed automatically. Their effect is quantified by comparing curves with and without the top users, and it is reported wherever it changes the conclusion.
+Extreme VTD users are not removed automatically. Their effect is quantified by comparing curves with and without the top users, and it is reported wherever it changes the conclusion. They are kept by owner decision D5 ([docs/decisions.md](docs/decisions.md)).
 
 ## Deliverables
 

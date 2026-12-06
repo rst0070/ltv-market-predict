@@ -46,7 +46,7 @@ def test_without_reference_it_is_baseline_and_says_so():
     ev = _evidence(C_COUNTS, C_MEANS)
     curve = Cobalt().estimate(ev)
     assert [e.value for e in curve] == [e.value for e in Baseline().estimate(ev)]
-    assert "no usable reference curve" in curve[4].reason and "pending owner decision" in curve[4].reason
+    assert "no usable reference curve" in curve[4].reason and "kept by owner decision D1" in curve[4].reason
     assert "not grown" not in curve[4].reason  # C is still rising at its last reliable point
 
 
@@ -79,7 +79,7 @@ def test_held_curve_keeps_the_line_and_flags_it():
     assert [e.value for e in curve[:6]] == [1.0, 2.0, 3.0, 4.0, 4.0, 4.0]
     assert [e.value for e in curve] == [e.value for e in base]
     later = curve[6]
-    assert later.source == "c_extrapolated" and "pending owner decision" in later.reason
+    assert later.source == "c_extrapolated" and "kept by owner decision D1" in later.reason
     assert "not grown since D30" in later.reason and "D50 mean -3.5000 < held 4.0000" in later.reason
 
 

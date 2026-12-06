@@ -44,7 +44,7 @@ def test_without_reference_it_is_baseline_and_says_so():
     ev = _evidence(C_COUNTS, C_MEANS)
     curve = Borealis().estimate(ev)
     assert [e.value for e in curve] == [e.value for e in Baseline().estimate(ev)]
-    assert "no usable reference curve" in curve[4].reason and "pending owner decision" in curve[4].reason
+    assert "no usable reference curve" in curve[4].reason and "kept by owner decision D1" in curve[4].reason
 
 
 def test_reference_growth_is_borrowed_even_above_the_line():
@@ -63,7 +63,7 @@ def test_past_the_reference_baseline_line_is_kept_and_lifted():
     curve = Borealis().estimate(_evidence(C_COUNTS, C_MEANS, ref))
     later = curve[5]
     assert later.source == "c_extrapolated" and "past A's last observed growth (D40)" in later.reason
-    assert "pending owner decision" in later.reason and "lifted by the running max" in later.reason
+    assert "kept by owner decision D1" in later.reason and "lifted by the running max" in later.reason
     assert later.value == pytest.approx(8.0)
 
 

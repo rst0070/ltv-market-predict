@@ -44,6 +44,7 @@ def test_slower_reference_shape_wins_over_the_line():
     assert curve[4].source == "combined" and "A's observed growth" in curve[4].reason
     # past A's last observed point there is only the line
     assert curve[7].source == "c_extrapolated" and "A has no observed growth" in curve[7].reason
+    assert "kept by owner decision D1" in curve[7].reason
     assert curve[7].value == Baseline().estimate(_evidence(C_COUNTS, C_MEANS))[7].value
 
 

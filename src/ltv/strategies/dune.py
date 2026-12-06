@@ -12,8 +12,8 @@ imports only the shared core (Baseline, the contract), never another segment's f
 3. Each later horizon with a shape value takes the lower of shape and Baseline's line,
    so the curve is never above Baseline (dune's line is too high on every C backtest and
    A/B mask curve). Where Baseline has no line, the shape is used alone.
-4. Past the shape (no observed reference growth), Baseline's line is kept (pending owner
-   decision), and the reason says so. Where neither exists, the horizon is unavailable.
+4. Past the shape (no observed reference growth), Baseline's line is kept (owner decision
+   D1, docs/decisions.md), and the reason says so. Where neither exists, the horizon is unavailable.
 5. A running max over the whole curve, as in production.
 """
 
@@ -136,6 +136,6 @@ class Dune(Strategy):
             past = f"{market} has no observed growth from D{last}"
         if line is not None:
             return HorizonEstimate(n, line, "c_extrapolated",
-                                   f"{why}; {past}: Baseline's line, kept pending owner decision")
+                                   f"{why}; {past}: Baseline's line, kept by owner decision D1")
         return HorizonEstimate(n, None, "unavailable",
                                f"{why}; {past}, and no Baseline line (< {self.min_points} reliable points)")

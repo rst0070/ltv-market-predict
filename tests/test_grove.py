@@ -82,7 +82,7 @@ def test_without_reference_it_is_baseline_and_says_so():
     ev = _evidence(C_COUNTS, C_MEANS)
     curve = Grove().estimate(ev)
     assert [e.value for e in curve] == [e.value for e in Baseline().estimate(ev)]
-    assert curve[4].source == "c_extrapolated" and "pending owner decision" in curve[4].reason
+    assert curve[4].source == "c_extrapolated" and "kept by owner decision D1" in curve[4].reason
 
 
 def test_reliable_c_points_are_kept_and_the_curve_never_decreases():
