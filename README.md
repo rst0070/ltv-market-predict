@@ -26,14 +26,14 @@ Loading Market C produces a **Cohort**: user-level data where every immature cel
 - The source carries a plausible-looking value in every immature cell, and only `days_observed` tells them apart. Masking at load removes this trap once, so "NA" means "not observed yet" everywhere after loading.
 - This step has one correct answer, so it is written once and heavily tested.
 
-Nothing else is shared. Per-cell counts, means and any support threshold (such as production's 500 FTDs) belong to the strategy that uses them.
+Each segment is then reduced to its **points**: the matured-user count and mean VTD at each horizon. This is also one correct answer, and it is the form in which both C and the A/B curves can reach the same strategy. Any support threshold (such as production's 500 FTDs) belongs to the strategy that uses it.
 
 ### Strategy contract
 
 Strategies are **reusable**: each one is a general method, not code for a single segment. Each strategy implements one abstract base class:
 
 ```
-Input:  Evidence (Market C Cohort, Market A/B reference curves), segment id
+Input:  Evidence (segment id, the segment's own points, other markets' reference curves)
 Output: 17 HorizonEstimates, one per horizon
 ```
 
@@ -68,38 +68,34 @@ Unit tests for the rules, independent of any judgement:
 - monotonicity, the zero floor, and the final non-decreasing constraint
 - the output contract: 17 horizons, and every `None` has a reason
 
-### Good-logic checks: fixture-based evaluation
+### Good-logic checks: two tests on real data
 
-There is no absolute test of a good logic, so strategies are judged on **cases**. A fixture has the same shape whatever its source:
+There is no absolute test of a good logic, so strategies are judged on **cases** whose truth is real data. A fixture has the same shape for both tests:
 
 ```
-Fixture = (Market C data as the strategy sees it,  truth for the hidden part)
+Fixture = (points as the strategy sees them,  truth for the hidden horizons)
 ```
 
-One evaluator runs any strategy on any fixture and scores its output against the truth.
+One evaluator runs any strategy on any fixture and scores its output against the truth, on the hidden horizons only ([spec](docs/specs/two_tests.md)).
 
-| Fixture type | Known part (strategy input) | Truth | What it shows |
+| Test | Strategy input | Truth | What it shows |
 |---|---|---|---|
-| **Backtest** | Real C with the snapshot moved back k days (`days_observed - k`) | Real C as observed today, at horizons reliable today | Accuracy on real data, mostly short to mid horizons |
-| **Scenario** | Real C exactly as it is today | Unknown cells (`days_observed < n`) filled at user level with a future that reuses a real growth pattern | Robustness to how the curve continues past C's data; long horizons |
+| **C backtest** | Real C with the snapshot moved back k days (`days_observed - k`) | Today's C mean, at horizons reliable today (≥ 500 FTDs) but not before the shift | Accuracy on C's own users; short to mid horizons; only the segments that reach 500 FTDs (aurora, borealis, cobalt, dune) |
+| **A/B mask** | A mature A/B curve kept through some horizon; the rest hidden | The hidden points that are `observed` with ≥ 500 FTDs, never `extrapolated` ones | Accuracy at long horizons (to D360), assuming C's curves continue the way A/B's did |
 
 Rules for fixtures:
 
-- **The known part is untouched.** A codebase-level test checks that every cell with `days_observed >= n` in a scenario fixture is identical to the real Market C data. Only the unknown cells are filled.
-- **Fill at user level.** Each hidden cell is the user's own last observed value plus the segment's growth after it. The true curve is then the mean over all users, so whales, negative values and the user mix stay in it. No user is removed or capped.
-- **Real growth patterns, not invented ones.** Up to the last horizon with enough matured users, growth is C's own observed same-user growth. Past it, each segment has three futures ([spec](docs/specs/scenario_futures.md)):
-  - **c_pace**: C keeps its own recent pace;
-  - **follow_A**: C follows Market A's published curve for the segment;
-  - **follow_B**: C follows Market B's.
+- **Score hidden horizons only.** A backtest horizon that was already reliable before the shift is mostly the same users, and an A/B point the strategy was given is not a prediction.
+- **No leak.** In an A/B mask fixture the strategy's reference excludes the whole target curve. It still sees the same segment in the other market, so the test can also judge borrowing from A/B.
+- **No circular truth.** A/B `extrapolated` values were produced by Baseline itself, so they are never truth.
 
-  A future that the evidence cannot support (no matching reference curve, or too few matured users) is not built, and the reason is recorded.
-- **Three futures per segment.** One future would favour whichever strategy matches its assumptions (c_pace is close to Baseline's straight line, and follow_A and follow_B are close to reference-borrowing strategies). A strategy should hold up across all three, and the spread across them is reported as uncertainty.
+Limitation: ember, fjord, grove and harbor never reach 500 FTDs in C, so the C backtest says nothing about them. Their recommendation rests on the A/B mask test and on reference evidence, and the summary states this.
 
 ### What "better than baseline" means
 
 Filling more horizons is not better on its own, because a wrong value is worse than a value left blank with a reason. Strategies are compared with Baseline on:
 
-- **Accuracy**: error against the truth on backtest and scenario fixtures.
+- **Accuracy**: error against the truth on C backtest and A/B mask fixtures.
 - **Behaviour**: the share of cases handled correctly, including correct abstention (`None` with a reason).
 
 Strategies are improved one change at a time by rerunning the same evaluation, so every improvement shows up as a measured change.
@@ -120,12 +116,12 @@ Extreme VTD users are not removed automatically. Their effect is quantified by c
 
 ```
 data/        brief, data dictionary, parquet inputs (not in git)
-src/         Cohort load, strategy base class + strategies, fixtures, evaluator
-tests/       integrity tests, fixture guard tests
+src/         Cohort load, points, strategy base class + strategies, fixtures, evaluator
+tests/       integrity tests, fixture tests
 notebooks/   analysis notebook
 ai_logs/     AI prompt record
 ```
 
 ## Use of AI
 
-AI is used to discuss the logic (in code), to propose strategies and the rules behind scenario fixtures, and to write code. The tests and fixtures are how its output is validated. Nothing is accepted because it sounds plausible; it has to pass a check that I can read and run.
+AI is used to discuss the logic (in code), to propose strategies and the rules behind the fixtures, and to write code. The tests and fixtures are how its output is validated. Nothing is accepted because it sounds plausible; it has to pass a check that I can read and run.

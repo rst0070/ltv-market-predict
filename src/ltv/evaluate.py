@@ -7,7 +7,7 @@ from enum import StrEnum
 import pandas as pd
 
 from ltv.fixtures import Fixture
-from ltv.horizons import vtd_col
+from ltv.horizons import HORIZONS
 from ltv.strategy import HorizonEstimate, Strategy, check_curve
 
 SCORE_COLUMNS = (
@@ -33,9 +33,10 @@ def evaluate(strategy: Strategy, fixtures: Iterable[Fixture]) -> pd.DataFrame:
     """Run `strategy` on every segment of every fixture's truth and score it.
 
     Returns a ScoreTable: one row per (fixture, segment, horizon) in the fixture's
-    truth, with columns SCORE_COLUMNS. Each estimate call gets its own deep copy of
-    the fixture's evidence, so in-place changes reach no other call, the fixture or
-    the caller. Every curve goes through check_curve first, and a ContractError
+    truth, with columns SCORE_COLUMNS. Truth holds only the hidden horizons, so
+    nothing the strategy was given is scored. Each estimate call gets its own deep
+    copy of the segment's evidence, so in-place changes reach no other call, the
+    fixture or the caller. known_ftd_count is the count in that evidence's points. Every curve goes through check_curve first, and a ContractError
     fails the whole run. Abstentions are rows with outcome ABSTAINED and NA errors.
     Duplicate fixture ids raise DuplicateFixtureId before any strategy call.
     """
@@ -46,12 +47,12 @@ def evaluate(strategy: Strategy, fixtures: Iterable[Fixture]) -> pd.DataFrame:
         raise DuplicateFixtureId(duplicated)
     rows = []
     for fixture in fixtures:
-        cohort = fixture.known.cohort
         for segment in sorted({segment for segment, _ in fixture.truth}):
-            curve = strategy.estimate(copy.deepcopy(fixture.known), segment)
+            evidence = fixture.known[segment]
+            curve = strategy.estimate(copy.deepcopy(evidence))
             check_curve(curve)
             by_horizon = {e.horizon: e for e in curve}
-            users = cohort[cohort["segment"] == segment]
+            known_counts = dict(zip(HORIZONS, evidence.target.ftd_count))
             horizons = sorted(n for s, n in fixture.truth if s == segment)
             for n in horizons:
                 truth, truth_n = fixture.truth[(segment, n)]
@@ -65,7 +66,7 @@ def evaluate(strategy: Strategy, fixtures: Iterable[Fixture]) -> pd.DataFrame:
                         "strategy": strategy.name,
                         "truth": truth,
                         "truth_n": truth_n,
-                        "known_ftd_count": int(users[vtd_col(n)].notna().sum()),
+                        "known_ftd_count": known_counts[n],
                     }
                 )
     return pd.DataFrame(rows, columns=list(SCORE_COLUMNS))

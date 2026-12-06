@@ -48,7 +48,8 @@ Curve = tuple[HorizonEstimate, ...]
 
 
 class Strategy(ABC):
-    """Estimates one segment's curve. Deterministic, and keeps no state between calls."""
+    """Estimates one segment's curve from its Evidence. Deterministic, and keeps no
+    state between calls."""
 
     name: str
 
@@ -63,7 +64,7 @@ class Strategy(ABC):
             raise TypeError(f"{cls.__qualname__} must set a non-empty str class attribute 'name'")
 
     @abstractmethod
-    def estimate(self, evidence: Evidence, segment: str) -> Curve: ...
+    def estimate(self, evidence: Evidence) -> Curve: ...
 
 
 def check_curve(curve: Curve) -> None:
