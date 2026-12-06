@@ -36,7 +36,10 @@ Decisions on the questions left open by `notebooks/03_segment_by_segment.ipynb`.
 
 - **Question:** Rule 6 kept strategy input to `Points`/`Evidence`, with no user-level data. Should it be opened?
 - **Decision (2026-12-06):** Open it, so that strategies may use same-user step factors, which are growth measured on one fixed set of users.
-- **Changes:** This changes the shared `Evidence` contract. Spec: [specs/same_user_factors.md](specs/same_user_factors.md). Every segment is then re-scored. Status: **implemented** (`Points.prior_mean`, filled by `cohort_points`); segment re-scoring not done yet.
+- **Changes:** This changes the shared `Evidence` contract. Spec: [specs/same_user_factors.md](specs/same_user_factors.md). Every segment is then re-scored. Status: **implemented** (`Points.prior_mean`, filled by `cohort_points`) and **re-scored (2026-12-07): no segment changes.**
+- **Re-score:** one shared candidate, fixed before scoring: `SameUser(inner)` (`src/ltv/strategies/same_user.py`) replaces each reliable C mean with a chain of same-user steps, `chained[b] = chained[a] + (mean[b] − prior_mean[b])`, and runs the segment's current strategy on it. It is judged by D7 against the current choice (notebook 03, last section).
+- **Result (C backtest median WAPE, current → candidate):** aurora 0.11 → 0.10, borealis 1.14 → 1.14, cobalt 2.86 → 2.76, dune 0.19 → 0.21. None reaches `MIN_GAIN_C`; the A/B mask cannot move (no prior means). Ember, fjord, grove and harbor have no reliable C point, so the candidate equals the current strategy.
+- **Near miss, reported not adopted:** the chain around the earlier `Cobalt` candidate gives cobalt 2.86 → 2.73, with the same values today as the pre-set candidate (D360 20.65 instead of 26.43). That inner was not the pre-set one.
 
 ## D7. Acceptance rule: a real gain is required, and a blank is not a failure
 

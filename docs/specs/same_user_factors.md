@@ -1,6 +1,6 @@
 ---
 id: same_user_factors
-status: implemented
+status: implemented, re-scored (no segment changes; decisions.md D6)
 owner: Wonbin Kim
 decision: D6 (docs/decisions.md)
 ---
