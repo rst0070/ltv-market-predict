@@ -6,6 +6,8 @@ owner: Wonbin Kim
 
 # Baseline strategy: the production methodology as a Strategy
 
+> Input changed by [two_tests.md](two_tests.md): Baseline now reads `evidence.target` (count and mean per horizon) instead of the cohort. The rules and results are unchanged, and a segment with no users abstains through the normal fewer-than-min_points rule.
+
 ## Intent
 Every Market C strategy is judged against the existing production methodology (brief, "Existing methodology"), so that methodology must exist as a runnable `Strategy`.
 This spec builds `Baseline` in `src/ltv/strategies/baseline.py`. It uses Market C history only and ignores the A/B reference.

@@ -1,7 +1,7 @@
 """Baseline: the existing production methodology (brief, "Existing methodology") as a Strategy.
 
-Market C history only. Per horizon, the mean vtd of the segment's matured users is
-reliable at >= min_ftd users. Reliable means get a running max. With >= min_points
+The segment's own points only (evidence.target); the reference is ignored. A horizon's
+mean is reliable at >= min_ftd users. Reliable means get a running max. With >= min_points
 reliable horizons, every later horizon is max(0, OLS line of vtd on horizon_days),
 then a running max over the whole curve. Otherwise later horizons are unavailable.
 """
@@ -9,7 +9,7 @@ then a running max over the whole curve. Otherwise later horizons are unavailabl
 from itertools import accumulate
 
 from ltv.evidence import Evidence
-from ltv.horizons import HORIZONS, vtd_col
+from ltv.horizons import HORIZONS
 from ltv.strategy import Curve, HorizonEstimate, Strategy
 
 
@@ -39,23 +39,11 @@ class Baseline(Strategy):
         self.min_ftd = _positive_int("min_ftd", min_ftd)
         self.min_points = _positive_int("min_points", min_points)
 
-    def estimate(self, evidence: Evidence, segment: str) -> Curve:
-        cohort = evidence.cohort
-        users = cohort.loc[cohort["segment"] == segment]
-        if users.empty:
-            reason = f"segment {segment!r} has no users in the cohort"
-            return tuple(
-                HorizonEstimate(horizon=n, value=None, source="unavailable", reason=reason)
-                for n in HORIZONS
-            )
+    def estimate(self, evidence: Evidence) -> Curve:
+        counts = dict(zip(HORIZONS, evidence.target.ftd_count))
+        means = dict(zip(HORIZONS, evidence.target.mean))
 
-        counts, means = {}, {}
-        for n in HORIZONS:
-            matured = users[vtd_col(n)].dropna()
-            counts[n] = len(matured)
-            means[n] = float(matured.mean()) if len(matured) else None
-
-        # R is a prefix of HORIZONS under the Cohort invariant (counts never grow with N).
+        # R is a prefix of HORIZONS when counts never grow with N (true for C and A/B).
         reliable = [n for n in HORIZONS if counts[n] >= self.min_ftd]
         adj = dict(zip(reliable, _running_max([means[n] for n in reliable])))  # B-2
 

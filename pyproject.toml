@@ -7,6 +7,10 @@ dependencies = ["pandas>=2.2", "pyarrow>=15"]
 
 [dependency-groups]
 dev = ["pytest>=8"]
+notebook = [
+    "jupyter>=1.1.1",
+    "matplotlib>=3.11.2",
+]
 
 [build-system]
 requires = ["hatchling"]

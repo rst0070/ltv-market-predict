@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from ltv.data import check_cohort, load_cohort, load_reference
-from ltv.evidence import Evidence
+from ltv.evidence import Evidence, Points, c_evidence
 from ltv.horizons import HORIZONS, vtd_col
 from ltv.strategies.baseline import Baseline
 from ltv.strategy import check_curve
@@ -56,7 +56,7 @@ def _reference():
 
 
 def _estimate(cohort, segment="s", strategy=None):
-    curve = (strategy or Baseline()).estimate(Evidence(cohort, _reference()), segment)
+    curve = (strategy or Baseline()).estimate(c_evidence(cohort, _reference(), segment))
     check_curve(curve)
     return curve
 
@@ -145,9 +145,9 @@ def test_baseline__ac_4_too_few_reliable_points_abstains_after_them():
         names_ftd = re.search(r"\b7\b", e.reason) and re.search(r"\b500\b", e.reason)
         assert names_points and names_ftd
 
-    evidence = Evidence(load_cohort(), load_reference())
+    cohort, reference = load_cohort(), load_reference()
     for segment in ("segment_ember", "segment_fjord", "segment_grove", "segment_harbor"):
-        curve = Baseline().estimate(evidence, segment)
+        curve = Baseline().estimate(c_evidence(cohort, reference, segment))
         check_curve(curve)
         assert [e.source for e in curve] == ["unavailable"] * len(HORIZONS)
 
@@ -157,32 +157,26 @@ def test_baseline__ac_5_segment_without_users_is_fully_unavailable():
     curve = _estimate(cohort, segment="segment_nobody")
     assert [e.source for e in curve] == ["unavailable"] * len(HORIZONS)
     for e in curve:
-        assert "no users" in e.reason.lower()
+        assert re.search(r"\b0 FTDs\b", e.reason) and re.search(r"\b0 reliable points\b", e.reason)
 
 
-def test_baseline__ac_6_reads_only_its_segment_and_never_changes_evidence():
+def test_baseline__ac_6_reads_only_its_points_and_never_changes_evidence():
     a_values = [1.0, 3.0, 2.0, 4.0, 5.0, 6.0, 7.0, 8.0]
     cohort = _cohort(_users("a", 500, 90, a_values), _users("b", 600, 360, [9.0] * 17))
-    evidence = Evidence(cohort, _reference())
-    cohort_before, reference_before = cohort.copy(), evidence.reference.copy()
+    evidence = c_evidence(cohort, _reference(), "a")
+    reference_before = evidence.reference.copy()
 
-    first = Baseline().estimate(evidence, "a")
-    pd.testing.assert_frame_equal(evidence.cohort, cohort_before)
+    first = Baseline().estimate(evidence)
     pd.testing.assert_frame_equal(evidence.reference, reference_before)
-    second = Baseline().estimate(evidence, "a")
-    pd.testing.assert_frame_equal(evidence.cohort, cohort_before)
-    pd.testing.assert_frame_equal(evidence.reference, reference_before)
-    assert first == second
+    assert Baseline().estimate(evidence) == first
     assert first[0].source == "observed" and first[0].value == 1.0
     assert first[2].value == 3.0
 
-    changed_cohort = _cohort(_users("a", 500, 90, a_values), _users("b", 50, 30, [-4.0] * 17))
     changed_reference = _reference().assign(vtd=[100.0, 200.0])
-    assert Baseline().estimate(Evidence(changed_cohort, changed_reference), "a") == first
+    same_points = Evidence("other_name", evidence.target, changed_reference)
+    assert Baseline().estimate(same_points) == first
 
-    for segment in ("a", "b"):
-        check_curve(Baseline().estimate(evidence, segment))
-        check_curve(Baseline().estimate(Evidence(changed_cohort, changed_reference), segment))
+    check_curve(Baseline().estimate(c_evidence(cohort, _reference(), "b")))
 
 
 @pytest.mark.parametrize("market, segment", EXTRAPOLATED_AB)
@@ -191,10 +185,16 @@ def test_baseline__ac_7_reproduces_published_ab_extrapolations(market, segment):
     ref = ref[(ref.market == market) & (ref.segment == segment)].sort_values("horizon_days")
     observed = ref[ref.value_type == "observed"]
     extrapolated = ref[ref.value_type == "extrapolated"]
-    last_observed = int(observed.horizon_days.max())
-    cohort = _cohort(_users("s", 500, last_observed, list(observed.vtd)))
+    k = len(observed)
+    assert list(observed.horizon_days) == list(HORIZONS[:k])
+    points = Points(
+        tuple(int(c) for c in observed.ftd_count) + (0,) * (len(HORIZONS) - k),
+        tuple(float(v) for v in observed.vtd) + (None,) * (len(HORIZONS) - k),
+    )
 
-    curve = {e.horizon: e for e in _estimate(cohort)}
+    curve = Baseline().estimate(Evidence(segment, points, _reference()))
+    check_curve(curve)
+    curve = {e.horizon: e for e in curve}
     assert len(extrapolated) > 0
     for n, published in zip(extrapolated.horizon_days, extrapolated.vtd, strict=True):
         assert curve[n].source == "c_extrapolated"
@@ -204,7 +204,7 @@ def test_baseline__ac_7_reproduces_published_ab_extrapolations(market, segment):
 def test_baseline__ac_8_real_market_c_fitted_segments():
     """Regression pin of Baseline's own Market C output (from the spec's QA run).
     Agreement with production is checked by AC-7, not here."""
-    evidence = Evidence(load_cohort(), load_reference())
+    cohort, reference = load_cohort(), load_reference()
     expected_d360 = {
         "segment_aurora": 74.41,
         "segment_borealis": 7.11,
@@ -212,12 +212,12 @@ def test_baseline__ac_8_real_market_c_fitted_segments():
         "segment_dune": 58.09,
     }
     for segment, d360 in expected_d360.items():
-        curve = Baseline().estimate(evidence, segment)
+        curve = Baseline().estimate(c_evidence(cohort, reference, segment))
         check_curve(curve)
         assert curve[-1].source == "c_extrapolated"
         assert _close(curve[-1].value, d360)
 
-    aurora = {e.horizon: e for e in Baseline().estimate(evidence, "segment_aurora")}
+    aurora = {e.horizon: e for e in Baseline().estimate(c_evidence(cohort, reference, "segment_aurora"))}
     for n in (210, 240, 270, 300, 330, 360):
         assert aurora[n].source == "c_extrapolated"
 

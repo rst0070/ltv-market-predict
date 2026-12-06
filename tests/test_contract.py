@@ -60,7 +60,7 @@ def test_concrete_strategy_must_set_a_non_empty_name():
     class Named(Strategy):
         name = "named"
 
-        def estimate(self, evidence, segment):
+        def estimate(self, evidence):
             return _curve()
 
     assert Named().name == "named"
@@ -70,4 +70,4 @@ def test_concrete_strategy_must_set_a_non_empty_name():
 
     for bad in ({}, {"name": ""}, {"name": "   "}):
         with pytest.raises(TypeError, match="name"):
-            type("Unnamed", (StillAbstract,), {"estimate": lambda self, e, s: _curve(), **bad})
+            type("Unnamed", (StillAbstract,), {"estimate": lambda self, e: _curve(), **bad})

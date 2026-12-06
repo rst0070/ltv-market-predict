@@ -1,65 +1,50 @@
 import pandas as pd
 import pytest
-from stubs import MalformedOn, MutatesEvidence, ValueUpTo, curve_of, fill_na_with
+from stubs import MalformedOn, MutatesEvidence, ValueUpTo, cohort_of, curve_of, reference_curve
 
 from ltv.evaluate import SCORE_COLUMNS, DuplicateFixtureId, Outcome, evaluate
-from ltv.fixtures import scenario_fixture
-from ltv.horizons import HORIZONS, vtd_col
+from ltv.fixtures import ab_mask_fixture, backtest_fixture
+from ltv.horizons import HORIZONS
 from ltv.strategy import ContractError, Rule
 
-VALUE, LAST = 5.0, 30
+VALUE, LAST = 5.0, 90
 # user_id, segment, days_observed, base: vtd_dN = base + N when observed
 USERS = [
     ("u1", "seg_a", 365, 1.0),
     ("u2", "seg_a", 45, -3.0),
     ("u3", "seg_a", 7, 10.0),
-    ("u4", "seg_b", 100, 0.5),
+    ("u4", "seg_b", 100, -90.0),  # vtd_d90 == 0: a zero truth
     ("u5", "seg_b", 0, 2.0),
 ]
+REFERENCE = reference_curve("A", "seg_a", ["observed"] * 17, [1000] * 17)
 
 
-def _cohort():
-    rows = []
-    for user_id, segment, days, base in USERS:
-        row = {"user_id": user_id, "segment": segment, "days_observed": days}
-        row.update({vtd_col(n): (base + n if days >= n else float("nan")) for n in HORIZONS})
-        rows.append(row)
-    return pd.DataFrame(rows)
+def _backtest(k, id=None):
+    # hidden_below=1: truth is every horizon a user reached only after the shift
+    return backtest_fixture(cohort_of(USERS), REFERENCE, k=k, hidden_below=1, id=id)
 
 
-def _reference():
-    return pd.DataFrame({"market": ["A"], "segment": ["seg_a"], "horizon": [7], "vtd": [1.0]})
-
-
-def _fixture(id, fill_value=1000.0):
-    return scenario_fixture(_cohort(), _reference(), fill_na_with(fill_value), id=id)
-
-
-def test_core_contract__ac_7_one_row_per_truth_cell_valued_and_abstained():
-    # fill -7.5 makes seg_b's d7 truth (7.5 + -7.5) / 2 == 0, a valued cell
-    fixtures = [_fixture("fill_high"), _fixture("fill_zero_mean", -7.5)]
+def test_two_tests__b6_one_row_per_truth_cell_valued_and_abstained():
+    fixtures = [_backtest(30), _backtest(60), ab_mask_fixture(REFERENCE, "A", "seg_a", last_known=60)]
 
     scores = evaluate(ValueUpTo(VALUE, LAST), fixtures)
 
-    stub_curve = {e.horizon: e for e in curve_of(lambda n: VALUE if n <= LAST else None)}
-
     assert list(scores.columns) == list(SCORE_COLUMNS)
     keys = list(zip(scores["fixture_id"], scores["segment"], scores["horizon"]))
-    expected = [(f.id, segment, n) for f in fixtures for segment, n in f.truth]
-    assert sorted(keys) == sorted(expected)
-    assert len(keys) == len(set(keys))
+    assert keys == [(f.id, s, n) for f in fixtures for s, n in sorted(f.truth)]
+    assert set(scores["kind"]) == {"backtest", "ab_mask"}
+    stub = {e.horizon: e for e in curve_of(lambda n: VALUE if n <= LAST else None)}
     by_id = {f.id: f for f in fixtures}
     for row in scores.itertuples():
-        truth, truth_n = by_id[row.fixture_id].truth[(row.segment, row.horizon)]
-        assert row.kind == by_id[row.fixture_id].kind
-        assert row.strategy == ValueUpTo.name
+        fixture = by_id[row.fixture_id]
+        truth, truth_n = fixture.truth[(row.segment, row.horizon)]
+        assert row.kind == fixture.kind and row.strategy == ValueUpTo.name
         assert (row.truth, row.truth_n) == (truth, truth_n)
-        assert row.known_ftd_count == sum(
-            1 for _, segment, days, _ in USERS if segment == row.segment and days >= row.horizon
-        )
+        known = dict(zip(HORIZONS, fixture.known[row.segment].target.ftd_count))
+        assert row.known_ftd_count == known[row.horizon]
+        assert row.source == stub[row.horizon].source
         if row.horizon <= LAST:
-            assert row.outcome == Outcome.VALUED
-            assert (row.estimate, row.source) == (VALUE, stub_curve[row.horizon].source)
+            assert row.outcome == Outcome.VALUED and row.estimate == VALUE
             assert row.abs_err == pytest.approx(abs(VALUE - truth))
             if truth == 0:
                 assert pd.isna(row.pct_err)
@@ -67,55 +52,47 @@ def test_core_contract__ac_7_one_row_per_truth_cell_valued_and_abstained():
                 assert row.pct_err == pytest.approx(abs(VALUE - truth) / abs(truth))
         else:
             assert row.outcome == Outcome.ABSTAINED
-            assert pd.isna(row.estimate) and row.source == stub_curve[row.horizon].source
-            assert pd.isna(row.abs_err) and pd.isna(row.pct_err)
+            assert pd.isna(row.estimate) and pd.isna(row.abs_err) and pd.isna(row.pct_err)
     assert ((scores["truth"] == 0) & (scores["outcome"] == Outcome.VALUED)).any()
+    assert (scores["outcome"] == Outcome.ABSTAINED).any()
 
 
-def test_core_contract__ac_8_malformed_curve_raises_and_returns_no_table():
-    # seg_a's curve is well-formed and scored first, so a check of only the first
-    # curve, or a run that returns the rows scored so far, would not raise here
-    strategy = MalformedOn("seg_b")
+def test_two_tests__b6_hidden_horizons_only():
+    # k=30: seg_a's u1 drops from 365 to 335 days, so only D360 is hidden; seg_b's u4
+    # drops from 100 to 70, so only D90 is hidden.
+    scores = evaluate(ValueUpTo(VALUE, LAST), [_backtest(30)])
+    assert list(zip(scores["segment"], scores["horizon"])) == [("seg_a", 360), ("seg_b", 90)]
+    assert (scores["known_ftd_count"] == 0).all()
+
+
+def test_malformed_curve_raises_and_returns_no_table():
+    strategy = MalformedOn("seg_b")  # seg_a is scored first and is well-formed
     scores = None
 
     with pytest.raises(ContractError) as err:
-        scores = evaluate(strategy, [_fixture("f")])
+        scores = evaluate(strategy, [_backtest(30)])
 
     assert err.value.rule == Rule.HORIZONS
     assert scores is None
-    assert sorted(strategy.calls) == ["seg_a", "seg_b"]
+    assert strategy.calls == ["seg_a", "seg_b"]
 
 
-def test_core_contract__ac_9_in_place_changes_to_evidence_reach_no_other_call():
-    cohort, reference = _cohort(), _reference()
-    fixture = scenario_fixture(cohort, reference, fill_na_with(1000.0), id="f")
-    strategy = MutatesEvidence()
-
-    evaluate(strategy, [fixture])
-
-    assert len(strategy.seen) == 2  # seg_a, then seg_b
-    for seen in strategy.seen:
-        pd.testing.assert_frame_equal(seen, _cohort())
-    pd.testing.assert_frame_equal(fixture.known.cohort, _cohort())
-    pd.testing.assert_frame_equal(fixture.known.reference, _reference())
-    pd.testing.assert_frame_equal(cohort, _cohort())
-    pd.testing.assert_frame_equal(reference, _reference())
-
-
-def test_core_hardening_reference_copied_per_call():
-    fixture = scenario_fixture(_cohort(), _reference(), fill_na_with(1000.0), id="f")
+def test_in_place_changes_to_evidence_reach_no_other_call():
+    fixture = _backtest(30)
     strategy = MutatesEvidence()
 
     evaluate(strategy, [fixture])
 
     assert len(strategy.seen_reference) == 2  # seg_a, then seg_b
     for seen in strategy.seen_reference:
-        pd.testing.assert_frame_equal(seen, _reference())
+        pd.testing.assert_frame_equal(seen, REFERENCE)
+    for evidence in fixture.known.values():
+        pd.testing.assert_frame_equal(evidence.reference, REFERENCE)
 
 
 def test_duplicate_fixture_ids_are_rejected_before_any_strategy_call():
-    strategy = MalformedOn("none")  # records every segment it is asked for
-    fixtures = (f for f in [_fixture("a"), _fixture("b"), _fixture("a"), _fixture("b")])
+    strategy = MalformedOn("none")
+    fixtures = (f for f in [_backtest(30, "a"), _backtest(60, "b"), _backtest(30, "a"), _backtest(60, "b")])
 
     with pytest.raises(DuplicateFixtureId) as err:
         evaluate(strategy, fixtures)
