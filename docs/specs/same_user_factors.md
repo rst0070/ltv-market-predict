@@ -1,6 +1,6 @@
 ---
 id: same_user_factors
-status: draft
+status: implemented
 owner: Wonbin Kim
 decision: D6 (docs/decisions.md)
 ---

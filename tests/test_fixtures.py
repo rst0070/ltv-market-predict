@@ -51,6 +51,19 @@ def test_two_tests__b3_backtest_truth_is_today_where_hidden_before_the_shift():
         fixture.truth[("a", 7)] = (0.0, 0)
 
 
+def test_same_user__s3_backtest_prior_mean_comes_from_the_shifted_cohort_only():
+    fixture = backtest_fixture(cohort_of(USERS), TINY_REFERENCE, k=30, hidden_below=2, truth_min_ftd=2)
+    shifted = cohort_of([("u1", "a", 70, 1.0), ("u2", "a", 70, 3.0), ("u3", "a", 10, 0.0), ("u6", "a", 65, 2.0)])
+    prior = dict(zip(HORIZONS, fixture.known["a"].target.prior_mean))
+
+    assert fixture.known["a"].target.prior_mean == cohort_points(shifted, "a").prior_mean
+    # D90 is matured by u1, u2, u6 today but by nobody before the shift
+    assert prior[60] == pytest.approx((51.0 + 53.0 + 52.0) / 3)
+    assert prior[90] is None
+    assert cohort_points(cohort_of(USERS), "a").prior_mean[HORIZONS.index(90)] is not None
+    assert dict(fixture.truth) == {("a", 90): (pytest.approx((91.0 + 93.0 + 92.0) / 3), 3)}
+
+
 def test_two_tests__b3_backtest_does_not_change_or_follow_its_inputs():
     cohort, reference = cohort_of(USERS), TINY_REFERENCE.copy()
     fixture = backtest_fixture(cohort, reference, k=30, hidden_below=2, truth_min_ftd=2)
@@ -114,6 +127,11 @@ def test_two_tests__b4_ab_mask_keeps_the_prefix_and_hides_the_rest():
     target = fixture.known["x"].target
     assert target.ftd_count == (1000,) * 7 + (0,) * 10
     assert target.mean == tuple(float(n) for n in HORIZONS[:7]) + (None,) * 10
+
+
+def test_same_user__s4_ab_mask_has_no_prior_mean():
+    target = ab_mask_fixture(REFERENCE, "A", "x", last_known=60).known["x"].target
+    assert target.prior_mean == (None,) * 17
 
 
 def test_two_tests__b4_ab_mask_reference_holds_no_part_of_the_target():

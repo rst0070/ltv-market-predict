@@ -36,7 +36,7 @@ Decisions on the questions left open by `notebooks/03_segment_by_segment.ipynb`.
 
 - **Question:** Rule 6 kept strategy input to `Points`/`Evidence`, with no user-level data. Should it be opened?
 - **Decision (2026-12-06):** Open it, so that strategies may use same-user step factors, which are growth measured on one fixed set of users.
-- **Changes:** This changes the shared `Evidence` contract. Spec: [specs/same_user_factors.md](specs/same_user_factors.md) (draft). Every segment is then re-scored. Status: **not implemented yet**.
+- **Changes:** This changes the shared `Evidence` contract. Spec: [specs/same_user_factors.md](specs/same_user_factors.md). Every segment is then re-scored. Status: **implemented** (`Points.prior_mean`, filled by `cohort_points`); segment re-scoring not done yet.
 
 ## D7. Acceptance rule: a real gain is required, and a blank is not a failure
 
