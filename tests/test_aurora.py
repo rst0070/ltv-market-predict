@@ -54,6 +54,7 @@ def test_faster_reference_shape_is_capped_by_the_line():
     base = Baseline().estimate(_evidence(C_COUNTS, C_MEANS))
     assert [e.value for e in curve] == [e.value for e in base]
     assert "Baseline's line" in curve[4].reason
+    assert curve[4].source == "c_extrapolated"  # the cap does not bind: labelled as Baseline's line
 
 
 def test_closest_market_is_borrowed():

@@ -31,7 +31,7 @@ No segment is rated high, because none has C support to D360.
 
 | Group | Segments | How the values are made |
 |---|---|---|
-| C history + borrowed growth | aurora, dune | **C's own means while ≥ 500 users, then Market A's observed growth, capped by production's trend.** Both beat production on the tests (aurora C backtest 0.44 → 0.11; dune 0.33 → 0.19, and A/B mask 0.46 → 0.33). Dune follows A, which flattens, rather than B, which keeps rising (D4). |
+| C history + borrowed growth | aurora, dune | **C's own means while ≥ 500 users, then Market A's observed growth, capped by production's trend.** Both beat production on the tests (aurora C backtest 0.44 → 0.11; dune 0.33 → 0.19, and A/B mask 0.46 → 0.33). For aurora the cap does not bind on today's data: production's line is below A's growth at D210–D240, so its published curve equals production's. Dune follows A, which flattens, rather than B, which keeps rising (D4). |
 | C history + production trend | borealis, cobalt | **The production method, unchanged.** No alternative gained enough to be accepted (D7). Cells 2–6× past the last reliable point are flagged; borealis cells more than 6× past it are blank (D9). |
 | Reference only | ember | **The mean of Markets A and B.** No C horizon reaches 500 users, but both markets observe ember to D360 (D2), and this is more accurate than production on the A/B mask (0.18 → 0.14). |
 | No value | fjord, grove, harbor | **Blank, with a reason per cell.** They have fewer than 500 C users at every horizon and fewer than two usable markets (D2). No other segment's curve is borrowed (D3). |

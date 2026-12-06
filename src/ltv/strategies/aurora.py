@@ -12,7 +12,8 @@ imports only the shared core (Baseline, the contract), never another segment's f
 3. Line: Baseline's curve (OLS on all reliable points, floored at 0, running max).
 4. Each later horizon takes the lower of shape and line. Baseline overshoots a curve that
    slows down, and a borrowed shape overshoots when the other market speeds up, so each
-   estimate caps the other. Where only one exists, it is used alone; Baseline's line
+   estimate caps the other. The source is "combined" only when the borrowed shape is the
+   lower one; when Baseline's line is lower it is "c_extrapolated". Where only one exists, it is used alone; Baseline's line
    alone (no observed reference growth) is kept by owner decision D1 (docs/decisions.md).
    Where neither exists, the horizon is unavailable.
 5. A running max over the whole curve, as in production.
@@ -122,7 +123,8 @@ class Aurora(Strategy):
         if shape is not None and line is not None:
             if shape <= line:
                 return HorizonEstimate(n, shape, "combined", f"{why}; {shape_why} ({shape:.4f}), below Baseline's line ({line:.4f})")
-            return HorizonEstimate(n, line, "combined", f"{why}; Baseline's line ({line:.4f}), below {shape_why} ({shape:.4f})")
+            # the cap does not bind: the value is Baseline's line, so it is labelled as Baseline's
+            return HorizonEstimate(n, line, "c_extrapolated", f"{why}; Baseline's line ({line:.4f}), below {shape_why} ({shape:.4f})")
         if shape is not None:
             return HorizonEstimate(n, shape, "reference", f"{why}; {shape_why}; Baseline has no line (< {self.min_points} reliable points)")
         if line is not None:
