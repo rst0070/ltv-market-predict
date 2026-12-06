@@ -36,6 +36,8 @@ No segment is rated high, because none has C support to D360.
 | Reference only | ember | **The mean of Markets A and B.** No C horizon reaches 500 users, but both markets observe ember to D360 (D2), and this is more accurate than production on the A/B mask (0.18 → 0.14). |
 | No value | fjord, grove, harbor | **Blank, with a reason per cell.** They have fewer than 500 C users at every horizon and fewer than two usable markets (D2). No other segment's curve is borrowed (D3). |
 
+**The gains are in-sample.** The candidates were designed and accepted on the same C backtest that scores them, so the reported gains are optimistic.
+
 ## 4. How the values were checked
 
 - **Maturity:** a user counts at Dn only when `days_observed ≥ n`. The mask is applied once, at load, and tested.
