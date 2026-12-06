@@ -93,3 +93,34 @@ def test_same_user__s2_points_accepts_prior_mean_where_counted():
 def test_same_user__s2_points_rejects_malformed_prior_mean(prior):
     with pytest.raises(PointsError):
         Points(COUNTS, MEANS, prior)
+
+
+def test_same_user__s1_cohort_points_prior_mean_is_over_the_users_matured_to_b():
+    # u2 matures to D40 but not D50; u3 only to D7
+    cohort = _cohort(
+        [("u1", "a", 365, 1.0), ("u2", "a", 45, -3.0), ("u3", "a", 7, 10.0), ("u4", "b", 100, 0.5)]
+    )
+    points = cohort_points(cohort, "a")
+    by_n = dict(zip(HORIZONS, points.prior_mean))
+    assert by_n[7] is None
+    assert by_n[14] == pytest.approx((8.0 + 4.0) / 2)  # vtd_d7 of u1, u2 (not u3)
+    assert by_n[40] == pytest.approx((31.0 + 27.0) / 2)  # vtd_d30 of u1, u2
+    assert by_n[50] == pytest.approx(41.0)  # vtd_d40 of u1 only: u2 has left
+    assert by_n[360] == pytest.approx(331.0)
+
+
+def test_same_user__s1_same_user_growth_ignores_users_leaving():
+    cohort = _cohort([("u1", "a", 365, 1.0), ("u2", "a", 45, -3.0), ("u3", "a", 7, 10.0)])
+    points = cohort_points(cohort, "a")
+    # vtd = base + n, so growth on fixed users from a to b is exactly b - a,
+    # while the open mean also moves as users leave (D40 -> D50 here)
+    for a, b, mean, prior in zip(HORIZONS, HORIZONS[1:], points.mean[1:], points.prior_mean[1:]):
+        assert mean - prior == pytest.approx(b - a)
+    by_n = dict(zip(HORIZONS, points.mean))
+    assert by_n[50] - by_n[40] != pytest.approx(10.0)
+
+
+def test_same_user__s1_cohort_points_empty_segment_has_no_prior_mean():
+    cohort = _cohort([("u1", "a", 365, 1.0)])
+    assert cohort_points(cohort, "nobody").prior_mean == NONES
+    assert cohort_points(_cohort([("u1", "a", 7, 1.0)]), "a").prior_mean == NONES

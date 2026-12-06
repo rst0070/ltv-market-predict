@@ -74,14 +74,22 @@ class Evidence:
 
 
 def cohort_points(cohort: pd.DataFrame, segment: str) -> Points:
-    """Count and mean of the segment's non-NA vtd_dN cells, per horizon (a Cohort input)."""
+    """Count and mean of the segment's non-NA vtd_dN cells, per horizon (a Cohort input).
+
+    prior_mean at horizon b is the mean of the previous horizon's VTD over the same
+    users matured to b. Maturity is monotone in a Cohort, so each of them has it.
+    """
     users = cohort.loc[cohort["segment"] == segment]
-    counts, means = [], []
-    for n in HORIZONS:
+    counts, means, priors = [], [], []
+    for i, n in enumerate(HORIZONS):
         matured = users[vtd_col(n)].dropna()
         counts.append(len(matured))
         means.append(float(matured.mean()) if len(matured) else None)
-    return Points(tuple(counts), tuple(means))
+        if i == 0 or not len(matured):
+            priors.append(None)
+        else:
+            priors.append(float(users.loc[matured.index, vtd_col(HORIZONS[i - 1])].mean()))
+    return Points(tuple(counts), tuple(means), tuple(priors))
 
 
 def c_evidence(cohort: pd.DataFrame, reference: pd.DataFrame, segment: str) -> Evidence:
