@@ -1,0 +1,52 @@
+# Owner decisions
+
+Decisions on the questions left open by `notebooks/03_segment_by_segment.ipynb`. Each entry records the question, the decision, and what it changes. Dates are when the decision was made.
+
+## D1. Policy past the last observed reference growth: keep Baseline's line
+
+- **Question:** When no market has observed growth past a horizon (aurora D270–D360, borealis D300–D360, cobalt D180–D360), keep Baseline's line, carry the last value forward, or leave it unavailable?
+- **Decision (2026-12-06):** Keep Baseline's line. Its reason still says that no observed reference supports it.
+- **Why:** When to drop a prediction will be decided by a separate layer after this notebook, not inside each strategy.
+- **Changes:** The reason text changes from "pending owner decision" to "by owner decision D1". The values do not change.
+
+## D2. Reference-only curves: two markets and an A/B mask gain
+
+- **Question:** For a segment with no reliable C point, may a strategy fill the curve from A/B alone?
+- **Decision (2026-12-06):** Yes, but only when at least two markets have usable values (`observed` with ≥ 500 FTDs) and the curve lowers the A/B mask figure. Otherwise the curve stays unavailable.
+- **Changes:** ember keeps its A/B mean curve. fjord and harbor (one market only) stay unavailable.
+
+## D3. No fallback from other segments
+
+- **Question:** Should a segment with no usable evidence (fjord, grove, harbor) get a curve from other segments?
+- **Decision (2026-12-06):** No. They stay blank, with a reason per horizon.
+- **Why:** The method assumes the segment's own data or the same segment in other markets. Another segment's curve has no meaning under that assumption.
+
+## D4. dune follows A's shape
+
+- **Question:** Does dune's C curve follow A (it flattens) or B (it keeps growing)?
+- **Decision (2026-12-06):** Follow A's shape: `Dune` as chosen, D360 45.0. The last-4-points line, which leans on B, is not used.
+
+## D5. Whales are kept
+
+- **Question:** Remove the single users who set a segment's level: borealis 4811, cobalt 6402/12685, dune 7419, fjord 11204, grove 6066, harbor 15089?
+- **Decision (2026-12-06):** Keep all of them. Large users, including large negative ones, are treated as a feature of the segment, not an error.
+- **Changes:** Rule 5 is no longer pending. The curve without whales is still reported.
+
+## D6. Strategies may use same-user growth factors
+
+- **Question:** Rule 6 kept strategy input to `Points`/`Evidence`, with no user-level data. Should it be opened?
+- **Decision (2026-12-06):** Open it, so that strategies may use same-user step factors, which are growth measured on one fixed set of users.
+- **Changes:** This changes the shared `Evidence` contract. Spec: [specs/same_user_factors.md](specs/same_user_factors.md) (draft). Every segment is then re-scored. Status: **not implemented yet**.
+
+## D7. Acceptance rule: a real gain is required, and a blank is not a failure
+
+- **Question:** Rule 4 accepted noise-level gains (borealis 1.14 → 1.11, cobalt 2.86 → 2.83). It also rejected any candidate that leaves horizons blank.
+- **Decision (2026-12-06):**
+  - A candidate must lower the C backtest median WAPE by at least `MIN_GAIN_C = 0.10`, or lower the A/B mask median WAPE (any amount: that test rests on thick truth). It must raise neither test by more than `ACCEPT_TOL = 0.05`.
+  - A candidate with no figure on a test, because it leaves horizons blank with reasons, is not counted as failing that test.
+- **Changes:** borealis and cobalt candidates are rejected, so `CHOSEN = Baseline()`. Others keep their verdicts.
+
+## D8. B's D360 step (fjord) and the A/B tail split (ember): open
+
+- **Question:** Keep ember's D360 as the midpoint of A (flat 23.15) and B (rising 31.38)? Does B's fjord jump to 147.19 at D360 on 549 FTDs count as evidence?
+- **Decision:** not made yet.
