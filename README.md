@@ -8,6 +8,4 @@ Recommended cumulative VTD curves (D7–D360) for Market C's eight segments. Sta
 
 Run: `uv run pytest && uv run --group notebook jupyter nbconvert --to notebook --execute --inplace market_c_vtd.ipynb`
 
-Hours spent: TODO
-
 The parquet inputs in `data/` are committed, because the repo is private. Method and conventions: [docs/approach.md](docs/approach.md).
