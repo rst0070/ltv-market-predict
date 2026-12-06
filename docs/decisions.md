@@ -52,3 +52,14 @@ Decisions on the questions left open by `notebooks/03_segment_by_segment.ipynb`.
 - **Decision (2026-12-06):**
   - **8a:** ember keeps the mean of A and B (D360 27.26). Neither test can choose a market past D270, so the mean takes no side.
   - **8b:** fjord: noted, no action. Under D2, fjord stays blank whatever B does, so the step only appears as context.
+
+## D9. Publish gate: anchor and distance
+
+- **Question:** When should a curve cell be left blank because it is stretched too far from the data it rests on? Spec and evidence: [publish_gate.md](publish_gate.md).
+- **Decision (2026-12-06):**
+  - **Anchor:** the last horizon where an observed mean (≥ 500 users) lifted the running max. Distance = horizon ÷ anchor.
+  - **≤ 2×** publish; **2–6×** publish with a flag and an error band; **> 6×** blank, with the check and its numbers in the reason.
+  - The error bands come from one pooled curve: Baseline on the A/B mask, C's eight segments only (D3), with the same anchor.
+  - The gate only blanks or flags; it never changes a value. It lives in one shared module applied after `CHOSEN`, not in each segment's strategy (D1).
+- **Why:** The 500-FTD rule counts users and does not measure precision, and no cost for a blank can be set. Distance from the anchor is measurable on the A/B mask, and it does not treat whales as noise (D5).
+- **Changes (by hand, to be checked in code):** borealis D210–D360 become blank; cobalt D180–D360 and aurora D270–D360 are flagged; dune is unchanged; ember, fjord, grove and harbor are untouched (D2, D3). Status: **not implemented yet**.
