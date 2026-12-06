@@ -46,7 +46,9 @@ Decisions on the questions left open by `notebooks/03_segment_by_segment.ipynb`.
   - A candidate with no figure on a test, because it leaves horizons blank with reasons, is not counted as failing that test.
 - **Changes:** borealis and cobalt candidates are rejected, so `CHOSEN = Baseline()`. Others keep their verdicts.
 
-## D8. B's D360 step (fjord) and the A/B tail split (ember): open
+## D8. B's D360 step (fjord) and the A/B tail split (ember)
 
-- **Question:** Keep ember's D360 as the midpoint of A (flat 23.15) and B (rising 31.38)? Does B's fjord jump to 147.19 at D360 on 549 FTDs count as evidence?
-- **Decision:** not made yet.
+- **Question:** Should ember's D360 stay the midpoint of A (flat 23.15) and B (rising 31.38)? Does B's fjord jump to 147.19 at D360 on 549 FTDs count as evidence?
+- **Decision (2026-12-06):**
+  - **8a:** ember keeps the mean of A and B (D360 27.26). Neither test can choose a market past D270, so the mean takes no side.
+  - **8b:** fjord: noted, no action. Under D2, fjord stays blank whatever B does, so the step only appears as context.

@@ -58,8 +58,3 @@ flowchart LR
 - User ids, user rows, and anything per user (D5: whales stay in and invisible).
 - A closed-cohort anchor: a level on the users matured to the last horizon. A strategy can chain `mean[b] / prior_mean[b]`, but deciding to anchor that way belongs to each segment.
 - Same-user data for A/B. It does not exist in the supplied files.
-
-## PR plan
-
-1. **`Points.prior_mean`:** add the field, fill it in `cohort_points`, set it to all `None` in `ab_mask_fixture`, and add tests S-1 to S-5. No strategy changes.
-2. **Re-score by segment:** update the notebook's `step_factors` helper to read `prior_mean`, then revisit aurora and borealis first, where same-user growth was the named missing signal. One commit per segment, as before.
