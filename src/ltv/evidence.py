@@ -18,29 +18,46 @@ class PointsError(ValueError):
     """Counts or means that are not a valid Points."""
 
 
+def _finite_real(x) -> bool:
+    return not isinstance(x, bool) and isinstance(x, Real) and math.isfinite(x)
+
+
 @dataclass(frozen=True)
 class Points:
     """Matured-user count and mean VTD at each horizon, aligned with HORIZONS.
 
     A count is an int >= 0. mean is None exactly when the count is 0.
+
+    prior_mean[b] is the mean VTD at the horizon before b over the same users as
+    mean[b], so mean[b] against prior_mean[b] is growth on one fixed set of users
+    (docs/specs/same_user_factors.md). It is None at the first horizon and where
+    the count is 0, and may be None elsewhere when the source cannot provide it.
     """
 
     ftd_count: tuple[int, ...]
     mean: tuple[float | None, ...]
+    prior_mean: tuple[float | None, ...] = (None,) * len(HORIZONS)
 
     def __post_init__(self):
-        counts, means = tuple(self.ftd_count), tuple(self.mean)
+        counts, means, priors = tuple(self.ftd_count), tuple(self.mean), tuple(self.prior_mean)
         if len(counts) != len(HORIZONS) or len(means) != len(HORIZONS):
             raise PointsError(f"expected {len(HORIZONS)} counts and means, got {len(counts)} and {len(means)}")
-        for n, count, mean in zip(HORIZONS, counts, means):
+        if len(priors) != len(HORIZONS):
+            raise PointsError(f"expected {len(HORIZONS)} prior means, got {len(priors)}")
+        for i, (n, count, mean, prior) in enumerate(zip(HORIZONS, counts, means, priors)):
             if isinstance(count, bool) or not isinstance(count, int) or count < 0:
                 raise PointsError(f"at horizon {n}, count {count!r} is not an int >= 0")
             if (mean is None) != (count == 0):
                 raise PointsError(f"at horizon {n}, mean must be None exactly when count is 0 (count={count}, mean={mean!r})")
-            if mean is not None and (isinstance(mean, bool) or not isinstance(mean, Real) or not math.isfinite(mean)):
+            if mean is not None and not _finite_real(mean):
                 raise PointsError(f"at horizon {n}, mean {mean!r} is not a finite real number")
+            if prior is not None and (i == 0 or count == 0):
+                raise PointsError(f"at horizon {n}, prior_mean must be None (count={count}, prior_mean={prior!r})")
+            if prior is not None and not _finite_real(prior):
+                raise PointsError(f"at horizon {n}, prior_mean {prior!r} is not a finite real number")
         object.__setattr__(self, "ftd_count", counts)
         object.__setattr__(self, "mean", tuple(None if m is None else float(m) for m in means))
+        object.__setattr__(self, "prior_mean", tuple(None if p is None else float(p) for p in priors))
 
 
 @dataclass(frozen=True, eq=False)

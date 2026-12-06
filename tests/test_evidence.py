@@ -59,3 +59,37 @@ def test_two_tests__b2_cohort_points_counts_matured_users_and_means_them():
     assert by_n[360] == (1, pytest.approx(361.0))
 
     assert cohort_points(cohort, "nobody") == Points(ZEROS, NONES)
+
+
+# --- prior_mean (docs/specs/same_user_factors.md) ----------------------------
+
+COUNTS = (10,) * 3 + (0,) * 14
+MEANS = (1.0, 2.0, 3.0) + (None,) * 14
+
+
+def test_same_user__s2_prior_mean_defaults_to_all_none():
+    assert Points(COUNTS, MEANS).prior_mean == NONES
+
+
+def test_same_user__s2_points_accepts_prior_mean_where_counted():
+    points = Points(COUNTS, MEANS, (None, 1, None) + (None,) * 14)
+    assert points.prior_mean == (None, 1.0, None) + (None,) * 14
+    assert type(points.prior_mean[1]) is float
+    Points(COUNTS, MEANS, (None, -0.5, 2.5) + (None,) * 14)
+
+
+@pytest.mark.parametrize(
+    "prior",
+    [
+        NONES[:-1],  # 16 horizons
+        (1.0,) + NONES[1:],  # a value at D7
+        (None, None, None, 1.0) + NONES[4:],  # a value where the count is 0
+        (None, float("nan")) + NONES[2:],
+        (None, float("inf")) + NONES[2:],
+        (None, True) + NONES[2:],
+        (None, "1") + NONES[2:],
+    ],
+)
+def test_same_user__s2_points_rejects_malformed_prior_mean(prior):
+    with pytest.raises(PointsError):
+        Points(COUNTS, MEANS, prior)
