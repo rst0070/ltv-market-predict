@@ -9,7 +9,7 @@ owner: Wonbin Kim
 > Partly superseded by [two_tests.md](two_tests.md): scenario fixtures are removed, `Evidence` is now `(segment, target points, reference)`, and `Strategy.estimate` takes only the evidence.
 
 ## Intent
-I need a codebase where the estimation logic for Market C VTD curves is written as interchangeable strategies, and checked by integrity tests and fixture-based evaluation (README §1, §2).
+I need a codebase where the estimation logic for Market C VTD curves is written as interchangeable strategies, and checked by integrity tests and fixture-based evaluation (docs/approach.md §1, §2).
 This spec builds only the contracts and the harness that enforces them. No estimation logic and no fixture generators are built here.
 After this lands, adding a strategy or a fixture means implementing one interface, and scoring it takes one call.
 
