@@ -131,3 +131,10 @@ def test_uncertainty_is_the_raw_mean_and_its_standard_error(R):
 def test_bootstrap_interval_is_reproducible(R):
     again = Report(R.cohort, R.reference, R.bands, R.fixtures).uncertainty_table()
     pd.testing.assert_frame_equal(again, R.uncertainty_table())
+
+
+def test_market_gap_table_compares_observed_a_and_b_only(R):
+    t = R.market_gap_table()
+    assert set(t.index) == {"aurora", "dune", "ember"}
+    assert t.loc["dune"].tolist() == ["D360", 33.67, 82.67, 2.46]
+    assert t.loc["aurora"].tolist() == ["D210", 18.65, 111.71, 5.99]

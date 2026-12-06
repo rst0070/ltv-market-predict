@@ -40,6 +40,8 @@ No segment is rated high, because none has C support to D360.
 
 **Flat beats the chosen strategy for borealis and cobalt on the C backtest** (cobalt 1.58 vs 2.86, borealis 1.07 vs 1.14), and the A/B bands understate their flagged cells' error: on C's own users those cells are off by 3.06 (borealis) and 10.23 (cobalt) against bands of 0.43 and 0.37 (notebook 04). Baseline is still kept: Flat is the do-nothing reference, not a candidate; it is far worse on the A/B mask (borealis 0.55 vs 0.18, cobalt 0.31 vs 0.06), past D7's +0.05 limit; and the C gap rests on truth from 58–69 users and on C means whose 95% intervals span 0 ([notebook §2](market_c_vtd.ipynb)).
 
+**Fjord and harbor are blank because one market is not enough.** For the same segment, A and B differ by 2.5× at D360 for dune (33.67 vs 82.67) and by over 5× for aurora (18.65 vs 111.71 at D210, the last horizon both observe; their D360 values, 32 vs 172, are extrapolated). Fjord and harbor each have one usable market, so its level can't be trusted for C, and with no second market and no C horizon at 500 users, its transfer can't be tested. Grove has no usable market at all.
+
 ## 4. How the values were checked
 
 - **Maturity:** a user counts at Dn only when `days_observed ≥ n`. The mask is applied once, at load, and tested.

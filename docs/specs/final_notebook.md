@@ -21,7 +21,7 @@ It adds no new analysis. Every value it shows is recomputed from `src/`, and the
 §2 Support         support_table · uncertainty_view        brief §2
 §3 A/B evidence    reference_usability · plot_shapes       brief §3
 §4 Method          scores_table · plot_bands               brief §4
-§5 Segment cards   card(SEG) ×5 · blank_table              brief §4
+§5 Segment cards   card(SEG) ×5 · blank_table · market_gap_table  brief §4
 §6 Extreme values  whale_table                            brief §5
 §7 Risks           markdown                               brief §6
 A  Decision log    markdown (D1–D10, links)

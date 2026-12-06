@@ -335,6 +335,21 @@ class Report:
                                      f"{'' if n == 1 else 's'} < 2 (D2); no other segment's curve (D3)")}
         return pd.DataFrame(rows).T
 
+    def market_gap_table(self) -> pd.DataFrame:
+        """For each segment both markets observe (>= 500 FTDs): A and B at the last horizon
+        both observe, and B ÷ A. How far one market can be from another for the same segment,
+        which is why a single market is not enough for fjord and harbor (D2)."""
+        rows = {}
+        for seg in C_SEGMENTS:
+            a = self.usable_reference(seg, "A").set_index("horizon_days")["vtd"]
+            b = self.usable_reference(seg, "B").set_index("horizon_days")["vtd"]
+            both = a.index.intersection(b.index)
+            if len(both):
+                h = int(both.max())
+                rows[short(seg)] = {"last horizon both observe": f"D{h}", "A": float(a[h]), "B": float(b[h]),
+                                    "B ÷ A": float(b[h] / a[h])}
+        return pd.DataFrame(rows).T.astype({"A": float, "B": float, "B ÷ A": float}).round(2)
+
     # --- §6 extreme values ------------------------------------------------------
 
     def whale_table(self) -> pd.DataFrame:
