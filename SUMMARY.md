@@ -20,6 +20,8 @@
 | grove | no value | — | — | — | — | none |
 | harbor | no value | — | — | — | — | none |
 
+**Sampling noise at each curve's anchor is wider than the range column:** the 95% bootstrap interval of the C mean is 18–77 at dune's D210 anchor and 13–57 at aurora's D120 anchor (`Report.uncertainty_table()`).
+
 **Confidence follows a rule, not a judgement:**
 - **low:** there is a value but no C anchor (no C horizon reaches 500 users, so it rests on A/B alone), or the publish gate flags or blanks some cells and the C backtest's truth rests on fewer than 100 users.
 - **medium:** every other segment with a value.
