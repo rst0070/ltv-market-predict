@@ -1486,3 +1486,28 @@ Make these changes. Don't change any published value in outputs/market_c_curves.
 ````
 we dont need to write the "hours spent" so remove that
 ````
+
+## Session 39: 2026-12-06T18:57 UTC (522cccdb)
+
+**2026-12-06T18:57:55**
+
+````
+
+
+<pasted_content id="d40a">
+Text-only fixes; don't change any published value or weaken a test. Commit each.
+  1. Aurora's final curve equals Baseline's on today's data (the A-growth cap never
+     binds). Verify that, then fix SUMMARY §3 and the notebook's aurora card/text to say:
+     the method beat Baseline on the C backtest, but on today's data the cap does not bind,
+     so the published curve equals production's. Relabel aurora D210/D240 source from
+     "combined" to Baseline's line if the cap didn't bind.
+  2. The flag definition in SUMMARY and the notebook says "past the last reliable C point".
+     The anchor is actually the last horizon where an observed mean lifted the running max.
+     Reword everywhere to match the code.
+  3. Under SUMMARY's headline table, add one sentence: sampling noise at each curve's
+     anchor is wider than the range column (dune D210 95% CI 18–77, aurora D120 13–57;
+     take the numbers from Report.uncertainty_table()).
+  Then run uv run pytest and execute market_c_vtd.ipynb, and report.
+</pasted_content id="d40a">
+
+````
