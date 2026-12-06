@@ -1,6 +1,6 @@
 # Publish gate: when the answer is "no prediction"
 
-Status: **decided, not implemented** (revision 2, 2026-12-06; decisions in §9). It is the "separate layer after this notebook" that [decisions.md](decisions.md) D1 refers to.
+Status: **decided, implemented** in `src/ltv/gate.py` (revision 2, 2026-12-06; decisions in §9). It is the "separate layer after this notebook" that [decisions.md](decisions.md) D1 refers to.
 
 Revision 2 changes: the anchor is the running-max lift (not a clear-sign test); the error curve is rebuilt on C's eight segments only (D3) with that same anchor; the gate shrinks to two checks, because D2 and D3 already decide the reference-only segments.
 
@@ -67,7 +67,7 @@ For comparison, all 10 A/B segments give a flatter curve (mean 0.16, 0.27, 0.32,
 - **Errors are mostly overshoot** (median signed error +0.09 → +0.35).
 - **Segments differ a lot.** Mean APE at > 6×: borealis 0.17, aurora 0.26, ember 0.68, harbor 0.70, dune 1.24. One pooled curve is a proxy.
 - **Flat is worse at every distance** (always too low), so carrying forward is never the safe answer on A/B.
-- **Only 11% of fixtures** have an anchor different from their last known horizon, so moving from "last known" to "running-max lift" changed little.
+- **Only 15% of fixtures** have an anchor different from their last known horizon, so moving from "last known" to "running-max lift" changed little.
 
 ### 3b. The anchor: the last horizon where observed data lifted the running max
 
@@ -129,8 +129,8 @@ A2  DISTANCE  horizon / anchor:
 |---|---|---|---|
 | aurora | D120 | D240 2×, D270–D360 2.3–3× | all published; D270–D360 flagged |
 | dune | D210 | D240–D360 1.1–1.7× | all published |
-| cobalt | D60 | D180 3×, …, D360 6.0× | all published, flagged (D360 sits exactly on the 6× line) |
-| borealis | D30 | D60 2×, D90 3×, … D180 6×, D210 7× | D60–D180 published and flagged; **D210–D360 blank** |
+| cobalt | D60 | D150 2.5×, D180 3×, …, D360 6.0× | all published; D150–D360 flagged (D360 sits exactly on the 6× line) |
+| borealis | D30 | D60 2×, D90 3×, … D180 6×, D210 7× | D60 published (exactly 2×); D90–D180 published and flagged; **D210–D360 blank** |
 | ember | none (borrowed, D2) | | published, source `reference` |
 | fjord, grove, harbor | none (D2, D3) | | all blank, as now |
 
@@ -184,7 +184,7 @@ Recorded as D9 in [decisions.md](decisions.md).
 4. **Where it lives:** a shared module (for example `src/ltv/gate.py`) applied after `CHOSEN`, with its own spec under `docs/specs/`.
 5. **Borealis D60–D150** (known, but held at the plateau): distance applies as for any cell; the assumption in §5 stays noted.
 
-Still to do: write the spec, implement the gate with the one shared anchor function (§6), rebuild table 3a and the sensitivity table in code, then add the gate to notebook 03's summary.
+Done: the spec ([specs/publish_gate.md](specs/publish_gate.md)) and the gate (`src/ltv/gate.py`, one shared anchor function, table 3a rebuilt by `calibrate` and checked in `tests/test_gate.py`). The §5 table was corrected by the code: borealis D60 (exactly 2×) is published, and cobalt D150 (2.5×) is flagged. Still to do: notebook 04, which applies the gate and rebuilds the sensitivity table.
 
 ## Sources
 

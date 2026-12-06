@@ -1,6 +1,6 @@
 ---
 id: publish_gate
-status: ready
+status: implemented
 owner: Wonbin Kim
 decision: D9 (docs/decisions.md)
 ---
@@ -79,8 +79,8 @@ def score_zones(scores: pd.DataFrame, fixtures, rule=Rule()) -> pd.DataFrame: ..
 - **G-9** A `flag` cell keeps its value and source. Its reason is the inner reason followed by `; flag: {d:.1f}x its anchor D{a} ({n} users), expected error {mean_ape:.2f}, {share_off50:.0%} of such cells off by more than half`. `n` is `ftd_count` at the anchor.
 - **G-10** A `blank` cell has `value=None`, `source="unavailable"`, and the reason `gate: D{h} is {d:.1f}x its anchor D{a} ({n} users), over {blank_above:g}x; expected error {mean_ape:.2f}, {share_off50:.0%} of such cells off by more than half. Reader convention: hold the last published value`.
 - **G-11** The gate never changes a value: for every cell, the gated value is the inner value or `None`.
-- **G-12** `Gated` is deterministic and keeps no state between calls. Applying the gate to its own output changes nothing. It does not change the evidence it is given. Its `name` is `f"{inner.name}+gate"`, set per instance. Because `Strategy.__init_subclass__` requires a non-empty class attribute `name`, the class also sets a placeholder, which each instance overrides.
-- **G-13** `Rule` and `calibrate` reject non-positive or non-numeric values with `ValueError`, as `Baseline` does. `Rule` requires `0 < flag_above < blank_above`, and `calibrate` requires strictly increasing `edges` whose last value equals `rule.blank_above`.
+- **G-12** `Gated` is deterministic and keeps no state between calls. Applying the gate to its own output changes nothing: a flag note already at the end of a reason is not added again. It does not change the evidence it is given. Its `name` is `f"{inner.name}+gate"`, set per instance. Because `Strategy.__init_subclass__` requires a non-empty class attribute `name`, the class also sets a placeholder, which each instance overrides.
+- **G-13** `Rule` and `calibrate` reject non-positive or non-numeric values with `ValueError`, as `Baseline` does. `Rule` requires `0 < flag_above < blank_above`, and `calibrate` requires strictly increasing `edges` whose first value equals `rule.flag_above` and whose last value equals `rule.blank_above`, so flagged cells never share a band with published ones.
 
 **Calibration**
 
