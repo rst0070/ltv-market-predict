@@ -70,6 +70,12 @@ def load_cohort(path=COHORT_PATH) -> pd.DataFrame:
     return cohort
 
 
+def load_unmasked(path=COHORT_PATH) -> pd.DataFrame:
+    """The Market C source as it is, immature cells included. NOT a Cohort: for showing
+    what the maturity mask removes (market_c_vtd.ipynb §1), never for estimation."""
+    return pd.read_parquet(path)
+
+
 def check_cohort(cohort: pd.DataFrame) -> None:
     """Raise CohortError unless vtd_dN is NA exactly when days_observed < N.
 

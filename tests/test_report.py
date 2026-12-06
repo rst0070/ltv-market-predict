@@ -1,0 +1,88 @@
+"""ltv.report: the tables market_c_vtd.ipynb shows (docs/specs/final_notebook.md)."""
+
+import pandas as pd
+import pytest
+
+from ltv.chosen import C_SEGMENTS, CHOSEN, ROUTE
+from ltv.evidence import cohort_points
+from ltv.horizons import HORIZONS
+from ltv.report import CSV_PATH, Report, short, span
+
+
+@pytest.fixture(scope="module")
+def R():
+    return Report.load()
+
+
+def test_chosen_and_route_cover_the_eight_segments():
+    assert set(CHOSEN) == set(ROUTE) == set(C_SEGMENTS)
+
+
+def test_span_labels_runs():
+    assert span([]) == "—"
+    assert span([210, 240, 270]) == "D210–D270"
+    assert span([7, 30, 40, 360]) == "D7, D30–D40, D360"
+
+
+def test_final_long_has_17_horizons_per_segment_and_blank_means_no_value(R):
+    t = R.final_long()
+    assert len(t) == 8 * 17
+    assert (t.groupby("segment")["horizon"].apply(tuple) == HORIZONS).all()
+    assert (t["status"].str.startswith("blank") == t["value"].isna()).all()
+    assert t["reason"].str.len().gt(0).all()
+
+
+def test_final_long_values_never_decrease(R):
+    for _, g in R.final_long().groupby("segment"):
+        v = g["value"].dropna()
+        assert (v.diff().dropna() >= -1e-12).all()
+
+
+def test_check_against_csv_passes_on_the_exported_file(R):
+    assert R.check_against_csv()["matches CSV"]
+
+
+def test_check_against_csv_catches_a_changed_value(R, tmp_path):
+    saved = pd.read_csv(CSV_PATH)
+    i = saved["value"].first_valid_index()
+    saved.loc[i, "value"] += 0.01
+    path = tmp_path / "changed.csv"
+    saved.to_csv(path, index=False)
+    with pytest.raises(AssertionError, match="value differs"):
+        R.check_against_csv(path)
+
+
+def test_ftd_table_is_matured_users_and_never_grows(R):
+    t = R.ftd_table()
+    for seg in C_SEGMENTS:
+        assert tuple(t.loc[short(seg)]) == cohort_points(R.cohort, seg).ftd_count
+    assert (t.diff(axis=1).iloc[:, 1:] <= 0).all().all()
+
+
+def test_mask_effect_matured_mean_is_the_cohort_mean(R):
+    t = R.mask_effect(at=(90,))
+    for seg in C_SEGMENTS:
+        mean = cohort_points(R.cohort, seg).mean[HORIZONS.index(90)]
+        assert t.loc[short(seg), "D90 matured only"] == pytest.approx(round(mean, 2))
+        assert t.loc[short(seg), "D90 matured"] <= t.loc[short(seg), "users"]
+
+
+def test_reference_only_is_allowed_exactly_where_ember_borrows(R):
+    t = R.reference_usability()
+    assert t.loc["ember", "reference-only allowed (D2)"]
+    assert not t.loc[["fjord", "grove", "harbor"], "reference-only allowed (D2)"].any()
+
+
+def test_scores_table_reproduces_the_notebook_03_figures(R):
+    t = R.scores_table()
+    assert t.loc[("aurora", "C backtest"), ["Baseline", "chosen"]].tolist() == [0.44, 0.11]
+    assert t.loc[("dune", "A/B mask"), ["Baseline", "chosen"]].tolist() == [0.46, 0.33]
+    assert t.loc[("ember", "A/B mask"), ["Baseline", "chosen"]].tolist() == [0.18, 0.14]
+
+
+def test_whale_table_starts_each_segment_with_all_users_matching_the_answer(R):
+    w = R.whale_table()
+    final = R.final_long().set_index(["segment", "horizon"])["value"]
+    for seg in w.index.get_level_values("segment").unique():
+        d360 = w.loc[(seg, "all users"), "D360 published"]
+        assert d360 == pytest.approx(round(final[(seg, 360)], 2), nan_ok=True)
