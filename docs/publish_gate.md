@@ -121,9 +121,9 @@ A2  DISTANCE  horizon / anchor:
 
 - **Why 6× for the blank.** Past 6×, the mean error is 0.67 and 60% of cells are off by more than half, so any cost of "no number" up to 0.5 agrees on blanking. Between 2× and 6× the choice depends on that cost, which nobody can give us (2a), so cells there are published with an error band.
 - **Blank reasons name the check and its numbers.** For example: "D210 is 7× its anchor D30; expected error 0.67, 60% of such cells are off by more than half. Reader convention: hold the last published value."
-- **Whale disclosure (D5).** The gate's reason names the anchor and its user count. The with/without-whale figures notebook 03 already has (for example, borealis D60 open mean is −3.1 with user 4811 and 6.0 without) are added next to it in the notebook that applies the gate, because the gate sees no users. It is a disclosure, not a filter.
+- **Whale disclosure (D5).** The gate's reason names the anchor and its user count. The with/without-whale figures notebook 03 already has (for example, borealis D60 open mean is −3.1 with user_04812 and 6.0 without) are added next to it in the notebook that applies the gate, because the gate sees no users. It is a disclosure, not a filter.
 
-## 5. What it gives today (by hand; to be checked in code)
+## 5. What it gives today (by hand; corrected by the code, see §9)
 
 | segment | anchor | distance of cells after it | result |
 |---|---|---|---|
@@ -192,4 +192,4 @@ Done: the spec ([specs/publish_gate.md](specs/publish_gate.md)) and the gate (`s
 - Risk–coverage evaluation: [arXiv 1901.09192](https://arxiv.org/pdf/1901.09192v3)
 - Limited-fluctuation credibility: [SOA study note](https://www.soa.org/Files/Edu/2018/2018-stam-22-18.pdf), [Frees, ch. 18](https://users.ssc.wisc.edu/~ewfrees/ActuarialRegression2009/C18Cred.html)
 - LTV practice (uncertainty grows with horizon; backtest on older cohorts): [Mobile Dev Memo](https://mobiledevmemo.com/much-data-needed-predict-ltv/), [GameAnalytics](https://gameanalytics.com/?p=2499), [AppsFlyer](https://www.appsflyer.com/blog/measurement-analytics/overcoming-ltv-modeling-pitfalls/)
-- Scratch scripts behind the numbers: `/private/tmp/claude-501/s/217091681897/scratchpad/` (`anchor.py` for 3a, 3b and §5; `consist.py` for 3d; `abst.py` for §1). They can be cleared; the checks should move into code (§6).
+- Numbers behind §1, 3c and 3d: re-checked on 2026-12-07 against `ltv` code (all reproduce). The original scratch scripts are gone; the final notebook recomputes what it cites. The 0.32 median in §2a was not re-checked (its cell filter is not precise enough to rebuild).
