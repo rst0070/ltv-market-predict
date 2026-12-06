@@ -38,6 +38,8 @@ No segment is rated high, because none has C support to D360.
 
 **The gains are in-sample.** The candidates were designed and accepted on the same C backtest that scores them, so the reported gains are optimistic.
 
+**Flat beats the chosen strategy for borealis and cobalt on the C backtest** (cobalt 1.58 vs 2.86, borealis 1.07 vs 1.14), and the A/B bands understate their flagged cells' error: on C's own users those cells are off by 3.06 (borealis) and 10.23 (cobalt) against bands of 0.43 and 0.37 (notebook 04). Baseline is still kept: Flat is the do-nothing reference, not a candidate; it is far worse on the A/B mask (borealis 0.55 vs 0.18, cobalt 0.31 vs 0.06), past D7's +0.05 limit; and the C gap rests on truth from 58–69 users and on C means whose 95% intervals span 0 ([notebook §2](market_c_vtd.ipynb)).
+
 ## 4. How the values were checked
 
 - **Maturity:** a user counts at Dn only when `days_observed ≥ n`. The mask is applied once, at load, and tested.
