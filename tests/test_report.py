@@ -97,7 +97,15 @@ def test_confidence_follows_the_rule(R):
     t = R.summary_table()
     assert t["confidence"].to_dict() == {
         "aurora": "medium", "borealis": "low", "cobalt": "low", "dune": "medium",
-        "ember": "medium", "fjord": "none", "grove": "none", "harbor": "none"}
+        "ember": "low", "fjord": "none", "grove": "none", "harbor": "none"}
+
+
+def test_a_value_without_a_c_anchor_is_low_confidence(R):
+    t = R.summary_table()
+    for seg in C_SEGMENTS:
+        g = R.gate_frame(seg)
+        if g["value"].notna().any() and g["anchor"].isna().all():
+            assert t.loc[short(seg), "confidence"] == "low", seg
 
 
 def test_uncertainty_covers_exactly_the_observed_c_cells_with_500_users(R):

@@ -15,13 +15,13 @@
 | borealis | C history, then the trend | 4.47* | 5.26* | — | 23.63–41.63 (without whales only) | low |
 | cobalt | C history, then the trend | 14.08 | 17.62* | 26.43* | 22.80–38.23 (with / without whales) | low |
 | dune | C history, then A's growth capped by the trend | 28.03 | 34.76 | 44.99 | 29.19–44.99 (with / without whales) | medium |
-| ember | reference: mean of A and B | 9.08 | 17.44 | 27.26 | 23.15–31.38 (A vs B) | medium |
+| ember | reference: mean of A and B | 9.08 | 17.44 | 27.26 | 23.15–31.38 (A vs B) | low |
 | fjord | no value | — | — | — | — | none |
 | grove | no value | — | — | — | — | none |
 | harbor | no value | — | — | — | — | none |
 
 **Confidence follows a rule, not a judgement:**
-- **low:** the publish gate flags or blanks some cells, and the C backtest's truth rests on fewer than 100 users.
+- **low:** there is a value but no C anchor (no C horizon reaches 500 users, so it rests on A/B alone), or the publish gate flags or blanks some cells and the C backtest's truth rests on fewer than 100 users.
 - **medium:** every other segment with a value.
 - **none:** every horizon is blank.
 

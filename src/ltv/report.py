@@ -369,8 +369,9 @@ class Report:
         without each whale group (D5); for a reference-only curve, the two markets' D360.
         Confidence (a rule, not a judgement):
           none   every horizon blank;
-          low    some cell flagged or blanked by the gate, and the C backtest truth rests
-                 on fewer than 100 users;
+          low    a value but no C anchor (no C horizon with >= 500 users), or some cell
+                 flagged or blanked by the gate and the C backtest truth rests on fewer
+                 than 100 users;
           medium otherwise. Nothing is "high": no segment has C support to D360.
         """
         wide, scores, whales, ref = self.final_wide(), self.scores_table(), self.whale_table(), self.reference_usability()
@@ -382,7 +383,8 @@ class Report:
             else:
                 gated = t["status"].isin(["flagged", "blank (gate)"]).any()
                 thin = scores.loc[(s, "C backtest"), "thinnest truth (users)"] < 100
-                confidence = "low" if gated and thin else "medium"
+                no_anchor = t["anchor"].isna().all()
+                confidence = "low" if no_anchor or (gated and thin) else "medium"
                 if ROUTE[seg].startswith("reference"):
                     lo, hi, why = ref.loc[s, "A: D360"], ref.loc[s, "B: D360"], "A vs B"
                     lo, hi = min(lo, hi), max(lo, hi)
