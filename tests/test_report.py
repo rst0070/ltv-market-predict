@@ -86,3 +86,15 @@ def test_whale_table_starts_each_segment_with_all_users_matching_the_answer(R):
     for seg in w.index.get_level_values("segment").unique():
         d360 = w.loc[(seg, "all users"), "D360 published"]
         assert d360 == pytest.approx(round(final[(seg, 360)], 2), nan_ok=True)
+
+
+def test_summary_md_holds_the_generated_headline_table(R):
+    summary = (CSV_PATH.parents[1] / "SUMMARY.md").read_text()
+    assert R.summary_markdown() in summary
+
+
+def test_confidence_follows_the_rule(R):
+    t = R.summary_table()
+    assert t["confidence"].to_dict() == {
+        "aurora": "medium", "borealis": "low", "cobalt": "low", "dune": "medium",
+        "ember": "medium", "fjord": "none", "grove": "none", "harbor": "none"}

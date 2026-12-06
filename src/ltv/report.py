@@ -317,3 +317,46 @@ class Report:
             t[["D180 published", "D360 published"]] = t[["D180 published", "D360 published"]].astype(float).round(2)
             self._whales = t
         return self._whales
+
+    # --- SUMMARY.md -------------------------------------------------------------
+
+    def summary_table(self) -> pd.DataFrame:
+        """The headline table of SUMMARY.md: key horizons, D360's range, and a confidence.
+
+        D360 range: for a curve made from C history, the published D360 with all users and
+        without each whale group (D5); for a reference-only curve, the two markets' D360.
+        Confidence (a rule, not a judgement):
+          none   every horizon blank;
+          low    some cell flagged or blanked by the gate, and the C backtest truth rests
+                 on fewer than 100 users;
+          medium otherwise. Nothing is "high": no segment has C support to D360.
+        """
+        wide, scores, whales, ref = self.final_wide(), self.scores_table(), self.whale_table(), self.reference_usability()
+        rows = {}
+        for seg in C_SEGMENTS:
+            s, t = short(seg), self.gate_frame(seg)
+            if t["value"].isna().all():
+                confidence, rng = "none", "—"
+            else:
+                gated = t["status"].isin(["flagged", "blank (gate)"]).any()
+                thin = scores.loc[(s, "C backtest"), "thinnest truth (users)"] < 100
+                confidence = "low" if gated and thin else "medium"
+                if ROUTE[seg].startswith("reference"):
+                    lo, hi, why = ref.loc[s, "A: D360"], ref.loc[s, "B: D360"], "A vs B"
+                    lo, hi = min(lo, hi), max(lo, hi)
+                else:
+                    v = whales.loc[s, "D360 published"]
+                    why = "with / without whales" if pd.notna(v.loc["all users"]) else "without whales only"
+                    lo, hi = v.dropna().min(), v.dropna().max()
+                rng = f"{lo:.2f}–{hi:.2f} ({why})"
+            rows[s] = {"route": ROUTE[seg], "D90": wide.loc[s, "D90"], "D180": wide.loc[s, "D180"],
+                       "D360": wide.loc[s, "D360"], "D360 range": rng, "confidence": confidence}
+        return pd.DataFrame(rows).T
+
+    def summary_markdown(self) -> str:
+        """summary_table as the markdown table SUMMARY.md must contain verbatim (tests/test_report.py)."""
+        t = self.summary_table()
+        cols = ["segment", *t.columns]
+        lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+        lines += ["| " + " | ".join([s, *map(str, r)]) + " |" for s, r in t.iterrows()]
+        return "\n".join(lines)
