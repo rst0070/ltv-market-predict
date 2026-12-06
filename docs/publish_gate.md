@@ -184,7 +184,7 @@ Recorded as D9 in [decisions.md](decisions.md).
 4. **Where it lives:** a shared module (for example `src/ltv/gate.py`) applied after `CHOSEN`, with its own spec under `docs/specs/`.
 5. **Borealis D60–D150** (known, but held at the plateau): distance applies as for any cell; the assumption in §5 stays noted.
 
-Done: the spec ([specs/publish_gate.md](specs/publish_gate.md)) and the gate (`src/ltv/gate.py`, one shared anchor function, table 3a rebuilt by `calibrate` and checked in `tests/test_gate.py`). The §5 table was corrected by the code: borealis D60 (exactly 2×) is published, and cobalt D150 (2.5×) is flagged. Still to do: notebook 04, which applies the gate and rebuilds the sensitivity table.
+Done: the spec ([specs/publish_gate.md](specs/publish_gate.md)) and the gate (`src/ltv/gate.py`, one shared anchor function, table 3a rebuilt by `calibrate` and checked in `tests/test_gate.py`). The §5 table was corrected by the code: borealis D60 (exactly 2×) is published, and cobalt D150 (2.5×) is flagged. Notebook 04 (`notebooks/04_publish_gate.ipynb`) applies the gate to each segment's `CHOSEN`, rebuilds the sensitivity table, checks the bands leaving one segment out, and exports the final curves.
 
 ## Sources
 

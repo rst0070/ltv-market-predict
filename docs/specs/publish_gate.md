@@ -115,7 +115,7 @@ Everything it needs comes from this module and the strategies, so it needs no ga
 | coverage per segment | `coverage` |
 | the final recommended curves | `Gated(CHOSEN, bands).estimate(c_evidence(...))` |
 
-`CHOSEN` per segment is whatever notebook 03's decision rows say (borealis and cobalt are Baseline, by D7). The whale with/without figures that publish_gate.md §4 mentions are not in gate reasons, because the gate sees no users (D5, D6); notebook 04 adds them from notebook 03's whale helpers.
+`CHOSEN` per segment is whatever notebook 03's decision rows say (borealis and cobalt are Baseline, by D7). The whale with/without figures that publish_gate.md §4 mentions are not in gate reasons, because the gate sees no users (D5, D6); notebook 04 adds them with `ltv.whales` (the rule moved out of notebook 03's helpers, so both notebooks share it).
 
 ## Out of scope
 
