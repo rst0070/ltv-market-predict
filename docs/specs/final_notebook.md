@@ -18,7 +18,7 @@ It adds no new analysis. Every value it shows is recomputed from `src/`, and the
 ```text
 §0 Answer          final_wide · plot_final · check_against_csv
 §1 Maturity        ftd_table · mask_effect                 brief §1
-§2 Support         support_table                          brief §2
+§2 Support         support_table · uncertainty_view        brief §2
 §3 A/B evidence    reference_usability · plot_shapes       brief §3
 §4 Method          scores_table · plot_bands               brief §4
 §5 Segment cards   card(SEG) ×5 · blank_table              brief §4

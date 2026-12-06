@@ -32,7 +32,9 @@ RULE = Rule()                          # D9: anchor on >= 500 users, flag above 
 CSV_PATH = DATA_DIR.parent / "outputs" / "market_c_curves.csv"
 STATUSES = ("published", "flagged", "blank (gate)", "blank (strategy)")
 FINAL_COLUMNS = ["segment", "horizon", "strategy", "value", "source", "status", "users", "anchor", "distance",
-                 "expected_error", "share_off50", "inner_value", "reason"]
+                 "expected_error", "share_off50", "inner_value", "reason", "se", "ci_low", "ci_high"]
+BOOT_N = 1000                          # bootstrap user resamples per observed C cell
+BOOT_SEED = 20261207                   # fixed: the intervals are reproducible
 TESTS = {"backtest": "C backtest", "ab_mask": "A/B mask"}
 
 
@@ -64,6 +66,13 @@ def status(inner_source: str, zone: str, value) -> str:
     return "flagged" if zone == "flag" else "published"
 
 
+def bootstrap_ci(x: np.ndarray, rng: np.random.Generator, n_boot: int = BOOT_N) -> tuple[float, float]:
+    """95% percentile interval of the mean of x, over n_boot resamples of its users."""
+    means = np.array([x[rng.integers(0, len(x), len(x))].mean() for _ in range(n_boot)])
+    lo, hi = np.percentile(means, [2.5, 97.5])
+    return float(lo), float(hi)
+
+
 def anchor_label(t: pd.DataFrame) -> str:
     a = t["anchor"].dropna()
     return "none" if a.empty else f"D{int(a.iloc[0])}"
@@ -79,6 +88,7 @@ class Report:
     fixtures: list
     _curves: dict = field(default_factory=dict, repr=False)
     _whales: pd.DataFrame | None = field(default=None, repr=False)
+    _uncertainty: pd.DataFrame | None = field(default=None, repr=False)
 
     @classmethod
     def load(cls) -> "Report":
@@ -110,6 +120,8 @@ class Report:
         t = pd.concat(parts, ignore_index=True)
         for c in ("value", "inner_value"):
             t[c] = pd.to_numeric(t[c], errors="coerce")
+        u = self.uncertainty_table()[["segment", "horizon", "se", "ci_low", "ci_high"]]
+        t = t.merge(u, on=["segment", "horizon"], how="left", validate="one_to_one")
         return t[FINAL_COLUMNS]
 
     def final_wide(self) -> pd.DataFrame:
@@ -136,13 +148,43 @@ class Report:
         for c in ("segment", "horizon", "strategy", "source", "status"):
             diff = (saved[c].astype(str) != now[c].astype(str))
             assert not diff.any(), f"{path.name}: column {c} differs at row {int(np.argmax(diff))}"
-        same = np.isclose(saved["value"], now["value"], rtol=0, atol=1e-9, equal_nan=True)
-        assert same.all(), f"{path.name}: value differs at row {int(np.argmin(same))}"
+        for c in ("value", "se", "ci_low", "ci_high"):
+            assert c in saved.columns, f"{path.name}: no column {c}"
+            same = np.isclose(saved[c], now[c], rtol=0, atol=1e-9, equal_nan=True)
+            assert same.all(), f"{path.name}: {c} differs at row {int(np.argmin(same))}"
         counts = now["status"].value_counts().reindex(STATUSES, fill_value=0)
         return pd.Series({"cells": len(now), "with a value": int(now["value"].notna().sum()),
                           **counts.to_dict(), "matches CSV": True}, name=path.name)
 
     # --- §1 maturity and §2 support ---------------------------------------------
+
+    def uncertainty_table(self) -> pd.DataFrame:
+        """Sampling error of every observed C cell (>= 500 matured users) the answer uses.
+
+        mean is the raw mean of the matured users (the published value may be lifted by the
+        running max above it); se = sd / sqrt(users); ci_low/ci_high = 95% percentile bootstrap
+        interval of the mean over BOOT_N user resamples. The seed is fixed per cell
+        (BOOT_SEED, segment, horizon), so the numbers do not depend on call order.
+        """
+        if self._uncertainty is None:
+            rows = []
+            for i, seg in enumerate(C_SEGMENTS):
+                t = self.gate_frame(seg)
+                users = self.cohort["segment"] == seg
+                for _, r in t[(t["inner_source"] == "observed") & (t["users"] >= MIN_FTD)].iterrows():
+                    n = int(r["horizon"])
+                    x = self.cohort.loc[users, vtd_col(n)].dropna().to_numpy(dtype=float)
+                    lo, hi = bootstrap_ci(x, np.random.default_rng((BOOT_SEED, i, n)))
+                    rows.append({"segment": short(seg), "horizon": n, "users": len(x),
+                                 "value": pd.to_numeric(r["value"], errors="coerce"), "mean": x.mean(),
+                                 "se": x.std(ddof=1) / math.sqrt(len(x)), "ci_low": lo, "ci_high": hi})
+            self._uncertainty = pd.DataFrame(rows)
+        return self._uncertainty
+
+    def uncertainty_view(self) -> pd.DataFrame:
+        """uncertainty_table for the notebook: one row per observed C cell, to 2 decimals."""
+        t = self.uncertainty_table().rename(columns={"value": "published"})
+        return t.set_index(["segment", "horizon"]).round(2)
 
     def ftd_table(self) -> pd.DataFrame:
         """Segments x horizons: users matured to each horizon (days_observed >= n)."""

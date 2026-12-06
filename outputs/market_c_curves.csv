@@ -1,137 +1,137 @@
-segment,horizon,strategy,value,source,status,users,anchor,distance,expected_error,share_off50,inner_value,reason
-aurora,7,aurora,2.5507328258025046,observed,published,6188,120.0,0.058333333333333334,0.1805707285324573,0.051470588235294115,2.5507328258025046,"mean of 6188 FTDs (raw 2.5507), not lifted"
-aurora,14,aurora,2.5507328258025046,observed,published,6068,120.0,0.11666666666666667,0.1805707285324573,0.051470588235294115,2.5507328258025046,"mean of 6068 FTDs (raw 2.0744), lifted by the running max"
-aurora,20,aurora,3.89390915078719,observed,published,5769,120.0,0.16666666666666666,0.1805707285324573,0.051470588235294115,3.89390915078719,"mean of 5769 FTDs (raw 3.8939), not lifted"
-aurora,30,aurora,7.14979483332214,observed,published,5059,120.0,0.25,0.1805707285324573,0.051470588235294115,7.14979483332214,"mean of 5059 FTDs (raw 7.1498), not lifted"
-aurora,40,aurora,7.806522288270622,observed,published,4374,120.0,0.3333333333333333,0.1805707285324573,0.051470588235294115,7.806522288270622,"mean of 4374 FTDs (raw 7.8065), not lifted"
-aurora,50,aurora,12.797406958247983,observed,published,3991,120.0,0.4166666666666667,0.1805707285324573,0.051470588235294115,12.797406958247983,"mean of 3991 FTDs (raw 12.7974), not lifted"
-aurora,60,aurora,15.504117160201131,observed,published,3623,120.0,0.5,0.1805707285324573,0.051470588235294115,15.504117160201131,"mean of 3623 FTDs (raw 15.5041), not lifted"
-aurora,90,aurora,24.745076874516403,observed,published,2834,120.0,0.75,0.1805707285324573,0.051470588235294115,24.745076874516403,"mean of 2834 FTDs (raw 24.7451), not lifted"
-aurora,120,aurora,31.90415007485426,observed,published,2016,120.0,1.0,0.1805707285324573,0.051470588235294115,31.90415007485426,"mean of 2016 FTDs (raw 31.9042), not lifted"
-aurora,150,aurora,31.90415007485426,observed,published,1444,120.0,1.25,0.1805707285324573,0.051470588235294115,31.90415007485426,"mean of 1444 FTDs (raw 27.4427), lifted by the running max"
-aurora,180,aurora,31.90415007485426,observed,published,615,120.0,1.5,0.1805707285324573,0.051470588235294115,31.90415007485426,"mean of 615 FTDs (raw 30.7108), lifted by the running max"
-aurora,210,aurora,44.13081779230032,combined,published,0,120.0,1.75,0.1805707285324573,0.051470588235294115,44.13081779230032,"0 FTDs < min_ftd 500; Baseline's line (44.1308), below D180 value x A's observed growth (45.1109)"
-aurora,240,aurora,50.18753023724139,combined,published,0,120.0,2.0,0.1805707285324573,0.051470588235294115,50.18753023724139,"0 FTDs < min_ftd 500; Baseline's line (50.1875), below D180 value x A's observed growth (61.5830)"
-aurora,270,aurora,56.24424268218246,c_extrapolated,flagged,0,120.0,2.25,0.3046754229758143,0.1506849315068493,56.24424268218246,"0 FTDs < min_ftd 500; Baseline's line only, kept by owner decision D1 (A has no observed growth to D270); flag: 2.2x its anchor D120 (2016 users), expected error 0.30, 15% of such cells off by more than half"
-aurora,300,aurora,62.300955127123515,c_extrapolated,flagged,0,120.0,2.5,0.3046754229758143,0.1506849315068493,62.300955127123515,"0 FTDs < min_ftd 500; Baseline's line only, kept by owner decision D1 (A has no observed growth to D300); flag: 2.5x its anchor D120 (2016 users), expected error 0.30, 15% of such cells off by more than half"
-aurora,330,aurora,68.35766757206459,c_extrapolated,flagged,0,120.0,2.75,0.3046754229758143,0.1506849315068493,68.35766757206459,"0 FTDs < min_ftd 500; Baseline's line only, kept by owner decision D1 (A has no observed growth to D330); flag: 2.8x its anchor D120 (2016 users), expected error 0.30, 15% of such cells off by more than half"
-aurora,360,aurora,74.41438001700566,c_extrapolated,flagged,0,120.0,3.0,0.3046754229758143,0.1506849315068493,74.41438001700566,"0 FTDs < min_ftd 500; Baseline's line only, kept by owner decision D1 (A has no observed growth to D360); flag: 3.0x its anchor D120 (2016 users), expected error 0.30, 15% of such cells off by more than half"
-borealis,7,baseline,2.012867902868367,observed,published,5292,30.0,0.23333333333333334,0.1805707285324573,0.051470588235294115,2.012867902868367,"mean of 5292 FTDs (raw 2.0129), not lifted"
-borealis,14,baseline,3.435668025043577,observed,published,5021,30.0,0.4666666666666667,0.1805707285324573,0.051470588235294115,3.435668025043577,"mean of 5021 FTDs (raw 3.4357), not lifted"
-borealis,20,baseline,3.435668025043577,observed,published,4754,30.0,0.6666666666666666,0.1805707285324573,0.051470588235294115,3.435668025043577,"mean of 4754 FTDs (raw 2.3840), lifted by the running max"
-borealis,30,baseline,4.466227472049083,observed,published,4199,30.0,1.0,0.1805707285324573,0.051470588235294115,4.466227472049083,"mean of 4199 FTDs (raw 4.4662), not lifted"
-borealis,40,baseline,4.466227472049083,observed,published,3691,30.0,1.3333333333333333,0.1805707285324573,0.051470588235294115,4.466227472049083,"mean of 3691 FTDs (raw 4.3994), lifted by the running max"
-borealis,50,baseline,4.466227472049083,observed,published,3387,30.0,1.6666666666666667,0.1805707285324573,0.051470588235294115,4.466227472049083,"mean of 3387 FTDs (raw 4.2966), lifted by the running max"
-borealis,60,baseline,4.466227472049083,observed,published,3025,30.0,2.0,0.1805707285324573,0.051470588235294115,4.466227472049083,"mean of 3025 FTDs (raw -3.1227), lifted by the running max"
-borealis,90,baseline,4.466227472049083,observed,flagged,2507,30.0,3.0,0.3046754229758143,0.1506849315068493,4.466227472049083,"mean of 2507 FTDs (raw -2.9983), lifted by the running max; flag: 3.0x its anchor D30 (4199 users), expected error 0.30, 15% of such cells off by more than half"
-borealis,120,baseline,4.466227472049083,observed,flagged,1950,30.0,4.0,0.3723849038286568,0.21621621621621623,4.466227472049083,"mean of 1950 FTDs (raw -3.7184), lifted by the running max; flag: 4.0x its anchor D30 (4199 users), expected error 0.37, 22% of such cells off by more than half"
-borealis,150,baseline,4.466227472049083,observed,flagged,1080,30.0,5.0,0.47175267648714414,0.3170731707317073,4.466227472049083,"mean of 1080 FTDs (raw -3.7294), lifted by the running max; flag: 5.0x its anchor D30 (4199 users), expected error 0.47, 32% of such cells off by more than half"
-borealis,180,baseline,5.264655837653613,c_extrapolated,flagged,496,30.0,6.0,0.47175267648714414,0.3170731707317073,5.264655837653613,"496 FTDs < min_ftd 500; OLS trend on 10 reliable points, floored at 0, running max; flag: 6.0x its anchor D30 (4199 users), expected error 0.47, 32% of such cells off by more than half"
-borealis,210,baseline,,unavailable,blank (gate),373,30.0,7.0,0.6678643607206591,0.6,5.5722545772574765,"gate: D210 is 7.0x its anchor D30 (4199 users), over 6x; expected error 0.67, 60% of such cells off by more than half. Reader convention: hold the last published value"
-borealis,240,baseline,,unavailable,blank (gate),69,30.0,8.0,0.6678643607206591,0.6,5.879853316861341,"gate: D240 is 8.0x its anchor D30 (4199 users), over 6x; expected error 0.67, 60% of such cells off by more than half. Reader convention: hold the last published value"
-borealis,270,baseline,,unavailable,blank (gate),0,30.0,9.0,0.6678643607206591,0.6,6.187452056465205,"gate: D270 is 9.0x its anchor D30 (4199 users), over 6x; expected error 0.67, 60% of such cells off by more than half. Reader convention: hold the last published value"
-borealis,300,baseline,,unavailable,blank (gate),0,30.0,10.0,0.6678643607206591,0.6,6.495050796069069,"gate: D300 is 10.0x its anchor D30 (4199 users), over 6x; expected error 0.67, 60% of such cells off by more than half. Reader convention: hold the last published value"
-borealis,330,baseline,,unavailable,blank (gate),0,30.0,11.0,0.6678643607206591,0.6,6.802649535672934,"gate: D330 is 11.0x its anchor D30 (4199 users), over 6x; expected error 0.67, 60% of such cells off by more than half. Reader convention: hold the last published value"
-borealis,360,baseline,,unavailable,blank (gate),0,30.0,12.0,0.6678643607206591,0.6,7.110248275276798,"gate: D360 is 12.0x its anchor D30 (4199 users), over 6x; expected error 0.67, 60% of such cells off by more than half. Reader convention: hold the last published value"
-cobalt,7,baseline,5.127370934596486,observed,published,1679,60.0,0.11666666666666667,0.1805707285324573,0.051470588235294115,5.127370934596486,"mean of 1679 FTDs (raw 5.1274), not lifted"
-cobalt,14,baseline,8.129397838576368,observed,published,1608,60.0,0.23333333333333334,0.1805707285324573,0.051470588235294115,8.129397838576368,"mean of 1608 FTDs (raw 8.1294), not lifted"
-cobalt,20,baseline,9.600287344699028,observed,published,1544,60.0,0.3333333333333333,0.1805707285324573,0.051470588235294115,9.600287344699028,"mean of 1544 FTDs (raw 9.6003), not lifted"
-cobalt,30,baseline,11.300245388048744,observed,published,1434,60.0,0.5,0.1805707285324573,0.051470588235294115,11.300245388048744,"mean of 1434 FTDs (raw 11.3002), not lifted"
-cobalt,40,baseline,12.416512177076331,observed,published,1352,60.0,0.6666666666666666,0.1805707285324573,0.051470588235294115,12.416512177076331,"mean of 1352 FTDs (raw 12.4165), not lifted"
-cobalt,50,baseline,13.68464079508882,observed,published,1288,60.0,0.8333333333333334,0.1805707285324573,0.051470588235294115,13.68464079508882,"mean of 1288 FTDs (raw 13.6846), not lifted"
-cobalt,60,baseline,14.082310298243998,observed,published,1225,60.0,1.0,0.1805707285324573,0.051470588235294115,14.082310298243998,"mean of 1225 FTDs (raw 14.0823), not lifted"
-cobalt,90,baseline,14.082310298243998,observed,published,1027,60.0,1.5,0.1805707285324573,0.051470588235294115,14.082310298243998,"mean of 1027 FTDs (raw 11.8131), lifted by the running max"
-cobalt,120,baseline,14.082310298243998,observed,published,874,60.0,2.0,0.1805707285324573,0.051470588235294115,14.082310298243998,"mean of 874 FTDs (raw -5.9835), lifted by the running max"
-cobalt,150,baseline,14.082310298243998,observed,flagged,643,60.0,2.5,0.3046754229758143,0.1506849315068493,14.082310298243998,"mean of 643 FTDs (raw -37.8484), lifted by the running max; flag: 2.5x its anchor D60 (1225 users), expected error 0.30, 15% of such cells off by more than half"
-cobalt,180,baseline,17.622813787512918,c_extrapolated,flagged,373,60.0,3.0,0.3046754229758143,0.1506849315068493,17.622813787512918,"373 FTDs < min_ftd 500; OLS trend on 10 reliable points, floored at 0, running max; flag: 3.0x its anchor D60 (1225 users), expected error 0.30, 15% of such cells off by more than half"
-cobalt,210,baseline,19.09058512969669,c_extrapolated,flagged,167,60.0,3.5,0.3723849038286568,0.21621621621621623,19.09058512969669,"167 FTDs < min_ftd 500; OLS trend on 10 reliable points, floored at 0, running max; flag: 3.5x its anchor D60 (1225 users), expected error 0.37, 22% of such cells off by more than half"
-cobalt,240,baseline,20.55835647188047,c_extrapolated,flagged,58,60.0,4.0,0.3723849038286568,0.21621621621621623,20.55835647188047,"58 FTDs < min_ftd 500; OLS trend on 10 reliable points, floored at 0, running max; flag: 4.0x its anchor D60 (1225 users), expected error 0.37, 22% of such cells off by more than half"
-cobalt,270,baseline,22.026127814064246,c_extrapolated,flagged,0,60.0,4.5,0.47175267648714414,0.3170731707317073,22.026127814064246,"0 FTDs < min_ftd 500; OLS trend on 10 reliable points, floored at 0, running max; flag: 4.5x its anchor D60 (1225 users), expected error 0.47, 32% of such cells off by more than half"
-cobalt,300,baseline,23.49389915624802,c_extrapolated,flagged,0,60.0,5.0,0.47175267648714414,0.3170731707317073,23.49389915624802,"0 FTDs < min_ftd 500; OLS trend on 10 reliable points, floored at 0, running max; flag: 5.0x its anchor D60 (1225 users), expected error 0.47, 32% of such cells off by more than half"
-cobalt,330,baseline,24.961670498431797,c_extrapolated,flagged,0,60.0,5.5,0.47175267648714414,0.3170731707317073,24.961670498431797,"0 FTDs < min_ftd 500; OLS trend on 10 reliable points, floored at 0, running max; flag: 5.5x its anchor D60 (1225 users), expected error 0.47, 32% of such cells off by more than half"
-cobalt,360,baseline,26.42944184061557,c_extrapolated,flagged,0,60.0,6.0,0.47175267648714414,0.3170731707317073,26.42944184061557,"0 FTDs < min_ftd 500; OLS trend on 10 reliable points, floored at 0, running max; flag: 6.0x its anchor D60 (1225 users), expected error 0.47, 32% of such cells off by more than half"
-dune,7,dune,14.113440936996163,observed,published,912,210.0,0.03333333333333333,0.1805707285324573,0.051470588235294115,14.113440936996163,"mean of 912 FTDs (raw 14.1134), not lifted"
-dune,14,dune,16.127161652784626,observed,published,904,210.0,0.06666666666666667,0.1805707285324573,0.051470588235294115,16.127161652784626,"mean of 904 FTDs (raw 16.1272), not lifted"
-dune,20,dune,21.3725403906153,observed,published,902,210.0,0.09523809523809523,0.1805707285324573,0.051470588235294115,21.3725403906153,"mean of 902 FTDs (raw 21.3725), not lifted"
-dune,30,dune,21.3725403906153,observed,published,891,210.0,0.14285714285714285,0.1805707285324573,0.051470588235294115,21.3725403906153,"mean of 891 FTDs (raw 21.0162), lifted by the running max"
-dune,40,dune,23.14040750762441,observed,published,889,210.0,0.19047619047619047,0.1805707285324573,0.051470588235294115,23.14040750762441,"mean of 889 FTDs (raw 23.1404), not lifted"
-dune,50,dune,24.301702163008034,observed,published,884,210.0,0.23809523809523808,0.1805707285324573,0.051470588235294115,24.301702163008034,"mean of 884 FTDs (raw 24.3017), not lifted"
-dune,60,dune,25.663074685379566,observed,published,876,210.0,0.2857142857142857,0.1805707285324573,0.051470588235294115,25.663074685379566,"mean of 876 FTDs (raw 25.6631), not lifted"
-dune,90,dune,28.03424150472086,observed,published,863,210.0,0.42857142857142855,0.1805707285324573,0.051470588235294115,28.03424150472086,"mean of 863 FTDs (raw 28.0342), not lifted"
-dune,120,dune,31.400453426960073,observed,published,834,210.0,0.5714285714285714,0.1805707285324573,0.051470588235294115,31.400453426960073,"mean of 834 FTDs (raw 31.4005), not lifted"
-dune,150,dune,32.88291074660966,observed,published,766,210.0,0.7142857142857143,0.1805707285324573,0.051470588235294115,32.88291074660966,"mean of 766 FTDs (raw 32.8829), not lifted"
-dune,180,dune,34.75997566448457,observed,published,700,210.0,0.8571428571428571,0.1805707285324573,0.051470588235294115,34.75997566448457,"mean of 700 FTDs (raw 34.7600), not lifted"
-dune,210,dune,42.54707746367854,observed,published,643,210.0,1.0,0.1805707285324573,0.051470588235294115,42.54707746367854,"mean of 643 FTDs (raw 42.5471), not lifted"
-dune,240,dune,44.427910456382044,combined,published,477,210.0,1.1428571428571428,0.1805707285324573,0.051470588235294115,44.427910456382044,"477 FTDs < min_ftd 500; Baseline's line (44.4279), below D210 value x A's observed growth (44.7118)"
-dune,270,dune,44.71184710850138,combined,published,217,210.0,1.2857142857142858,0.1805707285324573,0.051470588235294115,44.71184710850138,"217 FTDs < min_ftd 500; D210 value x A's observed growth (44.7118), below Baseline's line (47.8447)"
-dune,300,dune,44.71184710850138,combined,published,213,210.0,1.4285714285714286,0.1805707285324573,0.051470588235294115,44.71184710850138,"213 FTDs < min_ftd 500; D210 value x A's observed growth (44.7118), below Baseline's line (51.2614)"
-dune,330,dune,44.71184710850138,combined,published,183,210.0,1.5714285714285714,0.1805707285324573,0.051470588235294115,44.71184710850138,"183 FTDs < min_ftd 500; D210 value x A's observed growth (44.7118), below Baseline's line (54.6782)"
-dune,360,dune,44.992465395793225,combined,published,116,210.0,1.7142857142857142,0.1805707285324573,0.051470588235294115,44.992465395793225,"116 FTDs < min_ftd 500; D210 value x A's observed growth (44.9925), below Baseline's line (58.0949)"
-ember,7,ember,1.01,reference,published,393,,,,,1.01,"393 FTDs < min_ftd 500; same segment's reference level, mean of A 2.2900, B -0.2700 (observed, >= 500 FTDs)"
-ember,14,ember,2.54,reference,published,393,,,,,2.54,"393 FTDs < min_ftd 500; same segment's reference level, mean of A 3.5800, B 1.5000 (observed, >= 500 FTDs)"
-ember,20,ember,3.035,reference,published,391,,,,,3.035,"391 FTDs < min_ftd 500; same segment's reference level, mean of A 4.2800, B 1.7900 (observed, >= 500 FTDs)"
-ember,30,ember,4.265,reference,published,389,,,,,4.265,"389 FTDs < min_ftd 500; same segment's reference level, mean of A 5.7200, B 2.8100 (observed, >= 500 FTDs)"
-ember,40,ember,5.2,reference,published,388,,,,,5.2,"388 FTDs < min_ftd 500; same segment's reference level, mean of A 7.1700, B 3.2300 (observed, >= 500 FTDs)"
-ember,50,ember,6.119999999999999,reference,published,385,,,,,6.119999999999999,"385 FTDs < min_ftd 500; same segment's reference level, mean of A 7.6400, B 4.6000 (observed, >= 500 FTDs)"
-ember,60,ember,6.85,reference,published,380,,,,,6.85,"380 FTDs < min_ftd 500; same segment's reference level, mean of A 7.6400, B 6.0600 (observed, >= 500 FTDs)"
-ember,90,ember,9.08,reference,published,291,,,,,9.08,"291 FTDs < min_ftd 500; same segment's reference level, mean of A 9.7200, B 8.4400 (observed, >= 500 FTDs)"
-ember,120,ember,11.875,reference,published,190,,,,,11.875,"190 FTDs < min_ftd 500; same segment's reference level, mean of A 12.7300, B 11.0200 (observed, >= 500 FTDs)"
-ember,150,ember,15.09,reference,published,48,,,,,15.09,"48 FTDs < min_ftd 500; same segment's reference level, mean of A 15.0100, B 15.1700 (observed, >= 500 FTDs)"
-ember,180,ember,17.435000000000002,reference,published,0,,,,,17.435000000000002,"0 FTDs < min_ftd 500; same segment's reference level, mean of A 17.5700, B 17.3000 (observed, >= 500 FTDs)"
-ember,210,ember,18.535,reference,published,0,,,,,18.535,"0 FTDs < min_ftd 500; same segment's reference level, mean of A 19.7700, B 17.3000 (observed, >= 500 FTDs)"
-ember,240,ember,20.04,reference,published,0,,,,,20.04,"0 FTDs < min_ftd 500; same segment's reference level, mean of A 21.4100, B 18.6700 (observed, >= 500 FTDs)"
-ember,270,ember,22.9,reference,published,0,,,,,22.9,"0 FTDs < min_ftd 500; same segment's reference level, mean of A 23.1500, B 22.6500 (observed, >= 500 FTDs)"
-ember,300,ember,24.43,reference,published,0,,,,,24.43,"0 FTDs < min_ftd 500; same segment's reference level, mean of A 23.1500, B 25.7100 (observed, >= 500 FTDs)"
-ember,330,ember,26.655,reference,published,0,,,,,26.655,"0 FTDs < min_ftd 500; same segment's reference level, mean of A 23.1500, B 30.1600 (observed, >= 500 FTDs)"
-ember,360,ember,27.265,reference,published,0,,,,,27.265,"0 FTDs < min_ftd 500; same segment's reference level, mean of A 23.1500, B 31.3800 (observed, >= 500 FTDs)"
-fjord,7,baseline,,unavailable,blank (strategy),350,,,,,,"350 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-fjord,14,baseline,,unavailable,blank (strategy),335,,,,,,"335 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-fjord,20,baseline,,unavailable,blank (strategy),325,,,,,,"325 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-fjord,30,baseline,,unavailable,blank (strategy),293,,,,,,"293 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-fjord,40,baseline,,unavailable,blank (strategy),261,,,,,,"261 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-fjord,50,baseline,,unavailable,blank (strategy),239,,,,,,"239 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-fjord,60,baseline,,unavailable,blank (strategy),195,,,,,,"195 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-fjord,90,baseline,,unavailable,blank (strategy),94,,,,,,"94 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-fjord,120,baseline,,unavailable,blank (strategy),33,,,,,,"33 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-fjord,150,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-fjord,180,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-fjord,210,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-fjord,240,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-fjord,270,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-fjord,300,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-fjord,330,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-fjord,360,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,7,baseline,,unavailable,blank (strategy),70,,,,,,"70 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,14,baseline,,unavailable,blank (strategy),70,,,,,,"70 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,20,baseline,,unavailable,blank (strategy),69,,,,,,"69 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,30,baseline,,unavailable,blank (strategy),67,,,,,,"67 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,40,baseline,,unavailable,blank (strategy),67,,,,,,"67 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,50,baseline,,unavailable,blank (strategy),67,,,,,,"67 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,60,baseline,,unavailable,blank (strategy),64,,,,,,"64 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,90,baseline,,unavailable,blank (strategy),17,,,,,,"17 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,120,baseline,,unavailable,blank (strategy),6,,,,,,"6 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,150,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,180,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,210,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,240,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,270,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,300,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,330,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-grove,360,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,7,baseline,,unavailable,blank (strategy),19,,,,,,"19 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,14,baseline,,unavailable,blank (strategy),19,,,,,,"19 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,20,baseline,,unavailable,blank (strategy),18,,,,,,"18 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,30,baseline,,unavailable,blank (strategy),18,,,,,,"18 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,40,baseline,,unavailable,blank (strategy),17,,,,,,"17 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,50,baseline,,unavailable,blank (strategy),16,,,,,,"16 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,60,baseline,,unavailable,blank (strategy),15,,,,,,"15 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,90,baseline,,unavailable,blank (strategy),12,,,,,,"12 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,120,baseline,,unavailable,blank (strategy),12,,,,,,"12 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,150,baseline,,unavailable,blank (strategy),11,,,,,,"11 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,180,baseline,,unavailable,blank (strategy),9,,,,,,"9 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,210,baseline,,unavailable,blank (strategy),8,,,,,,"8 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,240,baseline,,unavailable,blank (strategy),5,,,,,,"5 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,270,baseline,,unavailable,blank (strategy),5,,,,,,"5 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,300,baseline,,unavailable,blank (strategy),5,,,,,,"5 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,330,baseline,,unavailable,blank (strategy),5,,,,,,"5 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
-harbor,360,baseline,,unavailable,blank (strategy),5,,,,,,"5 FTDs < min_ftd 500, and only 0 reliable points < min_points 4"
+segment,horizon,strategy,value,source,status,users,anchor,distance,expected_error,share_off50,inner_value,reason,se,ci_low,ci_high
+aurora,7,aurora,2.5507328258025046,observed,published,6188,120.0,0.058333333333333334,0.1805707285324573,0.051470588235294115,2.5507328258025046,"mean of 6188 FTDs (raw 2.5507), not lifted",0.6735174923152252,1.2900376324231733,3.772898168152528
+aurora,14,aurora,2.5507328258025046,observed,published,6068,120.0,0.11666666666666667,0.1805707285324573,0.051470588235294115,2.5507328258025046,"mean of 6068 FTDs (raw 2.0744), lifted by the running max",1.170794997478606,-0.42675242967514776,4.036630559549942
+aurora,20,aurora,3.89390915078719,observed,published,5769,120.0,0.16666666666666666,0.1805707285324573,0.051470588235294115,3.89390915078719,"mean of 5769 FTDs (raw 3.8939), not lifted",0.872114990245551,2.1176614469315367,5.414120106692953
+aurora,30,aurora,7.14979483332214,observed,published,5059,120.0,0.25,0.1805707285324573,0.051470588235294115,7.14979483332214,"mean of 5059 FTDs (raw 7.1498), not lifted",2.0870128333343585,3.3177198246992234,11.388141018553473
+aurora,40,aurora,7.806522288270622,observed,published,4374,120.0,0.3333333333333333,0.1805707285324573,0.051470588235294115,7.806522288270622,"mean of 4374 FTDs (raw 7.8065), not lifted",2.5557961216953995,3.5586653419044105,13.040380426579999
+aurora,50,aurora,12.797406958247983,observed,published,3991,120.0,0.4166666666666667,0.1805707285324573,0.051470588235294115,12.797406958247983,"mean of 3991 FTDs (raw 12.7974), not lifted",4.56566222970533,5.526189577525575,23.498051098579133
+aurora,60,aurora,15.504117160201131,observed,published,3623,120.0,0.5,0.1805707285324573,0.051470588235294115,15.504117160201131,"mean of 3623 FTDs (raw 15.5041), not lifted",5.086002314675662,6.8641372563963206,25.94114767458632
+aurora,90,aurora,24.745076874516403,observed,published,2834,120.0,0.75,0.1805707285324573,0.051470588235294115,24.745076874516403,"mean of 2834 FTDs (raw 24.7451), not lifted",8.351806125810453,11.903710686881547,41.3953080210536
+aurora,120,aurora,31.90415007485426,observed,published,2016,120.0,1.0,0.1805707285324573,0.051470588235294115,31.90415007485426,"mean of 2016 FTDs (raw 31.9042), not lifted",11.806889447082874,13.47282553321201,57.46883588097431
+aurora,150,aurora,31.90415007485426,observed,published,1444,120.0,1.25,0.1805707285324573,0.051470588235294115,31.90415007485426,"mean of 1444 FTDs (raw 27.4427), lifted by the running max",8.994636400551242,14.207638860602975,47.167367829709
+aurora,180,aurora,31.90415007485426,observed,published,615,120.0,1.5,0.1805707285324573,0.051470588235294115,31.90415007485426,"mean of 615 FTDs (raw 30.7108), lifted by the running max",8.306001871249023,16.855536655537797,49.04934054643428
+aurora,210,aurora,44.13081779230032,combined,published,0,120.0,1.75,0.1805707285324573,0.051470588235294115,44.13081779230032,"0 FTDs < min_ftd 500; Baseline's line (44.1308), below D180 value x A's observed growth (45.1109)",,,
+aurora,240,aurora,50.18753023724139,combined,published,0,120.0,2.0,0.1805707285324573,0.051470588235294115,50.18753023724139,"0 FTDs < min_ftd 500; Baseline's line (50.1875), below D180 value x A's observed growth (61.5830)",,,
+aurora,270,aurora,56.24424268218246,c_extrapolated,flagged,0,120.0,2.25,0.3046754229758143,0.1506849315068493,56.24424268218246,"0 FTDs < min_ftd 500; Baseline's line only, kept by owner decision D1 (A has no observed growth to D270); flag: 2.2x its anchor D120 (2016 users), expected error 0.30, 15% of such cells off by more than half",,,
+aurora,300,aurora,62.300955127123515,c_extrapolated,flagged,0,120.0,2.5,0.3046754229758143,0.1506849315068493,62.300955127123515,"0 FTDs < min_ftd 500; Baseline's line only, kept by owner decision D1 (A has no observed growth to D300); flag: 2.5x its anchor D120 (2016 users), expected error 0.30, 15% of such cells off by more than half",,,
+aurora,330,aurora,68.35766757206459,c_extrapolated,flagged,0,120.0,2.75,0.3046754229758143,0.1506849315068493,68.35766757206459,"0 FTDs < min_ftd 500; Baseline's line only, kept by owner decision D1 (A has no observed growth to D330); flag: 2.8x its anchor D120 (2016 users), expected error 0.30, 15% of such cells off by more than half",,,
+aurora,360,aurora,74.41438001700566,c_extrapolated,flagged,0,120.0,3.0,0.3046754229758143,0.1506849315068493,74.41438001700566,"0 FTDs < min_ftd 500; Baseline's line only, kept by owner decision D1 (A has no observed growth to D360); flag: 3.0x its anchor D120 (2016 users), expected error 0.30, 15% of such cells off by more than half",,,
+borealis,7,baseline,2.012867902868367,observed,published,5292,30.0,0.23333333333333334,0.1805707285324573,0.051470588235294115,2.012867902868367,"mean of 5292 FTDs (raw 2.0129), not lifted",0.5950692827038103,0.820330605264633,3.0573306152996396
+borealis,14,baseline,3.435668025043577,observed,published,5021,30.0,0.4666666666666667,0.1805707285324573,0.051470588235294115,3.435668025043577,"mean of 5021 FTDs (raw 3.4357), not lifted",0.7269736413807507,2.022431302412145,4.8919727491151805
+borealis,20,baseline,3.435668025043577,observed,published,4754,30.0,0.6666666666666666,0.1805707285324573,0.051470588235294115,3.435668025043577,"mean of 4754 FTDs (raw 2.3840), lifted by the running max",1.5360876427918306,-1.004187297207861,4.939893388740184
+borealis,30,baseline,4.466227472049083,observed,published,4199,30.0,1.0,0.1805707285324573,0.051470588235294115,4.466227472049083,"mean of 4199 FTDs (raw 4.4662), not lifted",1.2382681745808017,2.2001823817545585,6.894552801416098
+borealis,40,baseline,4.466227472049083,observed,published,3691,30.0,1.3333333333333333,0.1805707285324573,0.051470588235294115,4.466227472049083,"mean of 3691 FTDs (raw 4.3994), lifted by the running max",1.8138569527202755,1.1113379177353049,7.7946495243926055
+borealis,50,baseline,4.466227472049083,observed,published,3387,30.0,1.6666666666666667,0.1805707285324573,0.051470588235294115,4.466227472049083,"mean of 3387 FTDs (raw 4.2966), lifted by the running max",2.5386778127235994,-0.962975275609348,9.338307577900276
+borealis,60,baseline,4.466227472049083,observed,published,3025,30.0,2.0,0.1805707285324573,0.051470588235294115,4.466227472049083,"mean of 3025 FTDs (raw -3.1227), lifted by the running max",9.589853302282977,-27.020311413199032,10.178306814764682
+borealis,90,baseline,4.466227472049083,observed,flagged,2507,30.0,3.0,0.3046754229758143,0.1506849315068493,4.466227472049083,"mean of 2507 FTDs (raw -2.9983), lifted by the running max; flag: 3.0x its anchor D30 (4199 users), expected error 0.30, 15% of such cells off by more than half",11.662732831384226,-30.330815713210242,13.5088506826635
+borealis,120,baseline,4.466227472049083,observed,flagged,1950,30.0,4.0,0.3723849038286568,0.21621621621621623,4.466227472049083,"mean of 1950 FTDs (raw -3.7184), lifted by the running max; flag: 4.0x its anchor D30 (4199 users), expected error 0.37, 22% of such cells off by more than half",15.166943808779198,-36.405871837677154,18.066369026223676
+borealis,150,baseline,4.466227472049083,observed,flagged,1080,30.0,5.0,0.47175267648714414,0.3170731707317073,4.466227472049083,"mean of 1080 FTDs (raw -3.7294), lifted by the running max; flag: 5.0x its anchor D30 (4199 users), expected error 0.47, 32% of such cells off by more than half",28.14639497144683,-66.85660623103507,36.898888926208606
+borealis,180,baseline,5.264655837653613,c_extrapolated,flagged,496,30.0,6.0,0.47175267648714414,0.3170731707317073,5.264655837653613,"496 FTDs < min_ftd 500; OLS trend on 10 reliable points, floored at 0, running max; flag: 6.0x its anchor D30 (4199 users), expected error 0.47, 32% of such cells off by more than half",,,
+borealis,210,baseline,,unavailable,blank (gate),373,30.0,7.0,0.6678643607206591,0.6,5.5722545772574765,"gate: D210 is 7.0x its anchor D30 (4199 users), over 6x; expected error 0.67, 60% of such cells off by more than half. Reader convention: hold the last published value",,,
+borealis,240,baseline,,unavailable,blank (gate),69,30.0,8.0,0.6678643607206591,0.6,5.879853316861341,"gate: D240 is 8.0x its anchor D30 (4199 users), over 6x; expected error 0.67, 60% of such cells off by more than half. Reader convention: hold the last published value",,,
+borealis,270,baseline,,unavailable,blank (gate),0,30.0,9.0,0.6678643607206591,0.6,6.187452056465205,"gate: D270 is 9.0x its anchor D30 (4199 users), over 6x; expected error 0.67, 60% of such cells off by more than half. Reader convention: hold the last published value",,,
+borealis,300,baseline,,unavailable,blank (gate),0,30.0,10.0,0.6678643607206591,0.6,6.495050796069069,"gate: D300 is 10.0x its anchor D30 (4199 users), over 6x; expected error 0.67, 60% of such cells off by more than half. Reader convention: hold the last published value",,,
+borealis,330,baseline,,unavailable,blank (gate),0,30.0,11.0,0.6678643607206591,0.6,6.802649535672934,"gate: D330 is 11.0x its anchor D30 (4199 users), over 6x; expected error 0.67, 60% of such cells off by more than half. Reader convention: hold the last published value",,,
+borealis,360,baseline,,unavailable,blank (gate),0,30.0,12.0,0.6678643607206591,0.6,7.110248275276798,"gate: D360 is 12.0x its anchor D30 (4199 users), over 6x; expected error 0.67, 60% of such cells off by more than half. Reader convention: hold the last published value",,,
+cobalt,7,baseline,5.127370934596486,observed,published,1679,60.0,0.11666666666666667,0.1805707285324573,0.051470588235294115,5.127370934596486,"mean of 1679 FTDs (raw 5.1274), not lifted",1.3818667447402266,2.5452244418321337,8.333517993404312
+cobalt,14,baseline,8.129397838576368,observed,published,1608,60.0,0.23333333333333334,0.1805707285324573,0.051470588235294115,8.129397838576368,"mean of 1608 FTDs (raw 8.1294), not lifted",1.7798026255555435,5.104809173745472,12.344733976570044
+cobalt,20,baseline,9.600287344699028,observed,published,1544,60.0,0.3333333333333333,0.1805707285324573,0.051470588235294115,9.600287344699028,"mean of 1544 FTDs (raw 9.6003), not lifted",2.057247529890744,6.054976723043648,13.91038234280644
+cobalt,30,baseline,11.300245388048744,observed,published,1434,60.0,0.5,0.1805707285324573,0.051470588235294115,11.300245388048744,"mean of 1434 FTDs (raw 11.3002), not lifted",2.598299893132972,6.733564621895404,16.423002959775467
+cobalt,40,baseline,12.416512177076331,observed,published,1352,60.0,0.6666666666666666,0.1805707285324573,0.051470588235294115,12.416512177076331,"mean of 1352 FTDs (raw 12.4165), not lifted",2.5908439940430577,7.689603024300844,17.715502315890546
+cobalt,50,baseline,13.68464079508882,observed,published,1288,60.0,0.8333333333333334,0.1805707285324573,0.051470588235294115,13.68464079508882,"mean of 1288 FTDs (raw 13.6846), not lifted",3.4517458436995554,7.932854369467632,21.099634282714685
+cobalt,60,baseline,14.082310298243998,observed,published,1225,60.0,1.0,0.1805707285324573,0.051470588235294115,14.082310298243998,"mean of 1225 FTDs (raw 14.0823), not lifted",3.502548650397351,7.470020949542619,21.023275256723153
+cobalt,90,baseline,14.082310298243998,observed,published,1027,60.0,1.5,0.1805707285324573,0.051470588235294115,14.082310298243998,"mean of 1027 FTDs (raw 11.8131), lifted by the running max",6.027556634539742,-0.4220692555316672,23.462664377689382
+cobalt,120,baseline,14.082310298243998,observed,published,874,60.0,2.0,0.1805707285324573,0.051470588235294115,14.082310298243998,"mean of 874 FTDs (raw -5.9835), lifted by the running max",16.047120552980775,-44.46139935193575,20.1757286489272
+cobalt,150,baseline,14.082310298243998,observed,flagged,643,60.0,2.5,0.3046754229758143,0.1506849315068493,14.082310298243998,"mean of 643 FTDs (raw -37.8484), lifted by the running max; flag: 2.5x its anchor D60 (1225 users), expected error 0.30, 15% of such cells off by more than half",47.22915375386109,-144.89849185583185,26.122796319981862
+cobalt,180,baseline,17.622813787512918,c_extrapolated,flagged,373,60.0,3.0,0.3046754229758143,0.1506849315068493,17.622813787512918,"373 FTDs < min_ftd 500; OLS trend on 10 reliable points, floored at 0, running max; flag: 3.0x its anchor D60 (1225 users), expected error 0.30, 15% of such cells off by more than half",,,
+cobalt,210,baseline,19.09058512969669,c_extrapolated,flagged,167,60.0,3.5,0.3723849038286568,0.21621621621621623,19.09058512969669,"167 FTDs < min_ftd 500; OLS trend on 10 reliable points, floored at 0, running max; flag: 3.5x its anchor D60 (1225 users), expected error 0.37, 22% of such cells off by more than half",,,
+cobalt,240,baseline,20.55835647188047,c_extrapolated,flagged,58,60.0,4.0,0.3723849038286568,0.21621621621621623,20.55835647188047,"58 FTDs < min_ftd 500; OLS trend on 10 reliable points, floored at 0, running max; flag: 4.0x its anchor D60 (1225 users), expected error 0.37, 22% of such cells off by more than half",,,
+cobalt,270,baseline,22.026127814064246,c_extrapolated,flagged,0,60.0,4.5,0.47175267648714414,0.3170731707317073,22.026127814064246,"0 FTDs < min_ftd 500; OLS trend on 10 reliable points, floored at 0, running max; flag: 4.5x its anchor D60 (1225 users), expected error 0.47, 32% of such cells off by more than half",,,
+cobalt,300,baseline,23.49389915624802,c_extrapolated,flagged,0,60.0,5.0,0.47175267648714414,0.3170731707317073,23.49389915624802,"0 FTDs < min_ftd 500; OLS trend on 10 reliable points, floored at 0, running max; flag: 5.0x its anchor D60 (1225 users), expected error 0.47, 32% of such cells off by more than half",,,
+cobalt,330,baseline,24.961670498431797,c_extrapolated,flagged,0,60.0,5.5,0.47175267648714414,0.3170731707317073,24.961670498431797,"0 FTDs < min_ftd 500; OLS trend on 10 reliable points, floored at 0, running max; flag: 5.5x its anchor D60 (1225 users), expected error 0.47, 32% of such cells off by more than half",,,
+cobalt,360,baseline,26.42944184061557,c_extrapolated,flagged,0,60.0,6.0,0.47175267648714414,0.3170731707317073,26.42944184061557,"0 FTDs < min_ftd 500; OLS trend on 10 reliable points, floored at 0, running max; flag: 6.0x its anchor D60 (1225 users), expected error 0.47, 32% of such cells off by more than half",,,
+dune,7,dune,14.113440936996163,observed,published,912,210.0,0.03333333333333333,0.1805707285324573,0.051470588235294115,14.113440936996163,"mean of 912 FTDs (raw 14.1134), not lifted",5.524566539835347,3.3507475510109987,25.706691314390717
+dune,14,dune,16.127161652784626,observed,published,904,210.0,0.06666666666666667,0.1805707285324573,0.051470588235294115,16.127161652784626,"mean of 904 FTDs (raw 16.1272), not lifted",6.15776880617321,5.229171604397102,29.133569658538097
+dune,20,dune,21.3725403906153,observed,published,902,210.0,0.09523809523809523,0.1805707285324573,0.051470588235294115,21.3725403906153,"mean of 902 FTDs (raw 21.3725), not lifted",6.754634431384341,8.797899855084047,35.771945459110405
+dune,30,dune,21.3725403906153,observed,published,891,210.0,0.14285714285714285,0.1805707285324573,0.051470588235294115,21.3725403906153,"mean of 891 FTDs (raw 21.0162), lifted by the running max",6.792493503625453,7.663500577439601,35.15231748867917
+dune,40,dune,23.14040750762441,observed,published,889,210.0,0.19047619047619047,0.1805707285324573,0.051470588235294115,23.14040750762441,"mean of 889 FTDs (raw 23.1404), not lifted",6.84785280188511,9.967900709381714,37.398774543036495
+dune,50,dune,24.301702163008034,observed,published,884,210.0,0.23809523809523808,0.1805707285324573,0.051470588235294115,24.301702163008034,"mean of 884 FTDs (raw 24.3017), not lifted",6.976118223078016,11.546170638234573,39.066459869374
+dune,60,dune,25.663074685379566,observed,published,876,210.0,0.2857142857142857,0.1805707285324573,0.051470588235294115,25.663074685379566,"mean of 876 FTDs (raw 25.6631), not lifted",7.127718639424581,13.039582488877913,40.10895216350906
+dune,90,dune,28.03424150472086,observed,published,863,210.0,0.42857142857142855,0.1805707285324573,0.051470588235294115,28.03424150472086,"mean of 863 FTDs (raw 28.0342), not lifted",7.518953061825974,14.253927112920168,43.80871438437689
+dune,120,dune,31.400453426960073,observed,published,834,210.0,0.5714285714285714,0.1805707285324573,0.051470588235294115,31.400453426960073,"mean of 834 FTDs (raw 31.4005), not lifted",7.747018036495201,16.41950030533468,47.90698929448501
+dune,150,dune,32.88291074660966,observed,published,766,210.0,0.7142857142857143,0.1805707285324573,0.051470588235294115,32.88291074660966,"mean of 766 FTDs (raw 32.8829), not lifted",8.593720042163945,18.210252450576338,51.498707522640444
+dune,180,dune,34.75997566448457,observed,published,700,210.0,0.8571428571428571,0.1805707285324573,0.051470588235294115,34.75997566448457,"mean of 700 FTDs (raw 34.7600), not lifted",9.768292018939896,16.34514457074967,53.67374363392089
+dune,210,dune,42.54707746367854,observed,published,643,210.0,1.0,0.1805707285324573,0.051470588235294115,42.54707746367854,"mean of 643 FTDs (raw 42.5471), not lifted",14.620008480598445,18.053686842774262,76.96965339754138
+dune,240,dune,44.427910456382044,combined,published,477,210.0,1.1428571428571428,0.1805707285324573,0.051470588235294115,44.427910456382044,"477 FTDs < min_ftd 500; Baseline's line (44.4279), below D210 value x A's observed growth (44.7118)",,,
+dune,270,dune,44.71184710850138,combined,published,217,210.0,1.2857142857142858,0.1805707285324573,0.051470588235294115,44.71184710850138,"217 FTDs < min_ftd 500; D210 value x A's observed growth (44.7118), below Baseline's line (47.8447)",,,
+dune,300,dune,44.71184710850138,combined,published,213,210.0,1.4285714285714286,0.1805707285324573,0.051470588235294115,44.71184710850138,"213 FTDs < min_ftd 500; D210 value x A's observed growth (44.7118), below Baseline's line (51.2614)",,,
+dune,330,dune,44.71184710850138,combined,published,183,210.0,1.5714285714285714,0.1805707285324573,0.051470588235294115,44.71184710850138,"183 FTDs < min_ftd 500; D210 value x A's observed growth (44.7118), below Baseline's line (54.6782)",,,
+dune,360,dune,44.992465395793225,combined,published,116,210.0,1.7142857142857142,0.1805707285324573,0.051470588235294115,44.992465395793225,"116 FTDs < min_ftd 500; D210 value x A's observed growth (44.9925), below Baseline's line (58.0949)",,,
+ember,7,ember,1.01,reference,published,393,,,,,1.01,"393 FTDs < min_ftd 500; same segment's reference level, mean of A 2.2900, B -0.2700 (observed, >= 500 FTDs)",,,
+ember,14,ember,2.54,reference,published,393,,,,,2.54,"393 FTDs < min_ftd 500; same segment's reference level, mean of A 3.5800, B 1.5000 (observed, >= 500 FTDs)",,,
+ember,20,ember,3.035,reference,published,391,,,,,3.035,"391 FTDs < min_ftd 500; same segment's reference level, mean of A 4.2800, B 1.7900 (observed, >= 500 FTDs)",,,
+ember,30,ember,4.265,reference,published,389,,,,,4.265,"389 FTDs < min_ftd 500; same segment's reference level, mean of A 5.7200, B 2.8100 (observed, >= 500 FTDs)",,,
+ember,40,ember,5.2,reference,published,388,,,,,5.2,"388 FTDs < min_ftd 500; same segment's reference level, mean of A 7.1700, B 3.2300 (observed, >= 500 FTDs)",,,
+ember,50,ember,6.119999999999999,reference,published,385,,,,,6.119999999999999,"385 FTDs < min_ftd 500; same segment's reference level, mean of A 7.6400, B 4.6000 (observed, >= 500 FTDs)",,,
+ember,60,ember,6.85,reference,published,380,,,,,6.85,"380 FTDs < min_ftd 500; same segment's reference level, mean of A 7.6400, B 6.0600 (observed, >= 500 FTDs)",,,
+ember,90,ember,9.08,reference,published,291,,,,,9.08,"291 FTDs < min_ftd 500; same segment's reference level, mean of A 9.7200, B 8.4400 (observed, >= 500 FTDs)",,,
+ember,120,ember,11.875,reference,published,190,,,,,11.875,"190 FTDs < min_ftd 500; same segment's reference level, mean of A 12.7300, B 11.0200 (observed, >= 500 FTDs)",,,
+ember,150,ember,15.09,reference,published,48,,,,,15.09,"48 FTDs < min_ftd 500; same segment's reference level, mean of A 15.0100, B 15.1700 (observed, >= 500 FTDs)",,,
+ember,180,ember,17.435000000000002,reference,published,0,,,,,17.435000000000002,"0 FTDs < min_ftd 500; same segment's reference level, mean of A 17.5700, B 17.3000 (observed, >= 500 FTDs)",,,
+ember,210,ember,18.535,reference,published,0,,,,,18.535,"0 FTDs < min_ftd 500; same segment's reference level, mean of A 19.7700, B 17.3000 (observed, >= 500 FTDs)",,,
+ember,240,ember,20.04,reference,published,0,,,,,20.04,"0 FTDs < min_ftd 500; same segment's reference level, mean of A 21.4100, B 18.6700 (observed, >= 500 FTDs)",,,
+ember,270,ember,22.9,reference,published,0,,,,,22.9,"0 FTDs < min_ftd 500; same segment's reference level, mean of A 23.1500, B 22.6500 (observed, >= 500 FTDs)",,,
+ember,300,ember,24.43,reference,published,0,,,,,24.43,"0 FTDs < min_ftd 500; same segment's reference level, mean of A 23.1500, B 25.7100 (observed, >= 500 FTDs)",,,
+ember,330,ember,26.655,reference,published,0,,,,,26.655,"0 FTDs < min_ftd 500; same segment's reference level, mean of A 23.1500, B 30.1600 (observed, >= 500 FTDs)",,,
+ember,360,ember,27.265,reference,published,0,,,,,27.265,"0 FTDs < min_ftd 500; same segment's reference level, mean of A 23.1500, B 31.3800 (observed, >= 500 FTDs)",,,
+fjord,7,baseline,,unavailable,blank (strategy),350,,,,,,"350 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+fjord,14,baseline,,unavailable,blank (strategy),335,,,,,,"335 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+fjord,20,baseline,,unavailable,blank (strategy),325,,,,,,"325 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+fjord,30,baseline,,unavailable,blank (strategy),293,,,,,,"293 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+fjord,40,baseline,,unavailable,blank (strategy),261,,,,,,"261 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+fjord,50,baseline,,unavailable,blank (strategy),239,,,,,,"239 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+fjord,60,baseline,,unavailable,blank (strategy),195,,,,,,"195 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+fjord,90,baseline,,unavailable,blank (strategy),94,,,,,,"94 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+fjord,120,baseline,,unavailable,blank (strategy),33,,,,,,"33 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+fjord,150,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+fjord,180,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+fjord,210,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+fjord,240,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+fjord,270,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+fjord,300,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+fjord,330,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+fjord,360,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,7,baseline,,unavailable,blank (strategy),70,,,,,,"70 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,14,baseline,,unavailable,blank (strategy),70,,,,,,"70 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,20,baseline,,unavailable,blank (strategy),69,,,,,,"69 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,30,baseline,,unavailable,blank (strategy),67,,,,,,"67 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,40,baseline,,unavailable,blank (strategy),67,,,,,,"67 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,50,baseline,,unavailable,blank (strategy),67,,,,,,"67 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,60,baseline,,unavailable,blank (strategy),64,,,,,,"64 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,90,baseline,,unavailable,blank (strategy),17,,,,,,"17 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,120,baseline,,unavailable,blank (strategy),6,,,,,,"6 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,150,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,180,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,210,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,240,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,270,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,300,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,330,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+grove,360,baseline,,unavailable,blank (strategy),0,,,,,,"0 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,7,baseline,,unavailable,blank (strategy),19,,,,,,"19 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,14,baseline,,unavailable,blank (strategy),19,,,,,,"19 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,20,baseline,,unavailable,blank (strategy),18,,,,,,"18 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,30,baseline,,unavailable,blank (strategy),18,,,,,,"18 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,40,baseline,,unavailable,blank (strategy),17,,,,,,"17 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,50,baseline,,unavailable,blank (strategy),16,,,,,,"16 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,60,baseline,,unavailable,blank (strategy),15,,,,,,"15 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,90,baseline,,unavailable,blank (strategy),12,,,,,,"12 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,120,baseline,,unavailable,blank (strategy),12,,,,,,"12 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,150,baseline,,unavailable,blank (strategy),11,,,,,,"11 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,180,baseline,,unavailable,blank (strategy),9,,,,,,"9 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,210,baseline,,unavailable,blank (strategy),8,,,,,,"8 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,240,baseline,,unavailable,blank (strategy),5,,,,,,"5 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,270,baseline,,unavailable,blank (strategy),5,,,,,,"5 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,300,baseline,,unavailable,blank (strategy),5,,,,,,"5 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,330,baseline,,unavailable,blank (strategy),5,,,,,,"5 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,
+harbor,360,baseline,,unavailable,blank (strategy),5,,,,,,"5 FTDs < min_ftd 500, and only 0 reliable points < min_points 4",,,

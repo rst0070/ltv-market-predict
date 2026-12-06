@@ -98,3 +98,28 @@ def test_confidence_follows_the_rule(R):
     assert t["confidence"].to_dict() == {
         "aurora": "medium", "borealis": "low", "cobalt": "low", "dune": "medium",
         "ember": "medium", "fjord": "none", "grove": "none", "harbor": "none"}
+
+
+def test_uncertainty_covers_exactly_the_observed_c_cells_with_500_users(R):
+    u = R.uncertainty_table()
+    f = R.final_long()
+    observed = f[(f["source"] == "observed") & (f["users"] >= 500)]
+    assert set(zip(u["segment"], u["horizon"])) == set(zip(observed["segment"], observed["horizon"]))
+    assert (u["ci_low"] <= u["mean"]).all() and (u["mean"] <= u["ci_high"]).all()
+    assert (u["se"] > 0).all()
+    other = f.drop(observed.index)
+    assert other[["se", "ci_low", "ci_high"]].isna().all().all()
+
+
+def test_uncertainty_is_the_raw_mean_and_its_standard_error(R):
+    u = R.uncertainty_table().set_index(["segment", "horizon"])
+    x = R.cohort.loc[R.cohort["segment"] == "segment_cobalt", "vtd_d150"].dropna()
+    assert u.loc[("cobalt", 150), "users"] == len(x) == 643
+    assert u.loc[("cobalt", 150), "mean"] == pytest.approx(-37.85, abs=0.005)
+    assert u.loc[("cobalt", 150), "se"] == pytest.approx(x.std(ddof=1) / len(x) ** 0.5)
+    assert u.loc[("cobalt", 150), "se"] == pytest.approx(47.23, abs=0.005)
+
+
+def test_bootstrap_interval_is_reproducible(R):
+    again = Report(R.cohort, R.reference, R.bands, R.fixtures).uncertainty_table()
+    pd.testing.assert_frame_equal(again, R.uncertainty_table())
