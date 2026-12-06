@@ -121,7 +121,7 @@ A2  DISTANCE  horizon / anchor:
 
 - **Why 6× for the blank.** Past 6×, the mean error is 0.67 and 60% of cells are off by more than half, so any cost of "no number" up to 0.5 agrees on blanking. Between 2× and 6× the choice depends on that cost, which nobody can give us (2a), so cells there are published with an error band.
 - **Blank reasons name the check and its numbers.** For example: "D210 is 7× its anchor D30; expected error 0.67, 60% of such cells are off by more than half. Reader convention: hold the last published value."
-- **Whale disclosure (D5).** Every flag or blank reason says what the anchor rests on, using the with/without-whale figures notebook 03 already has (for example, borealis D60 open mean is −3.1 with user 4811 and 6.0 without). It is a disclosure, not a filter.
+- **Whale disclosure (D5).** The gate's reason names the anchor and its user count. The with/without-whale figures notebook 03 already has (for example, borealis D60 open mean is −3.1 with user 4811 and 6.0 without) are added next to it in the notebook that applies the gate, because the gate sees no users. It is a disclosure, not a filter.
 
 ## 5. What it gives today (by hand; to be checked in code)
 
