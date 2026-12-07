@@ -4,7 +4,17 @@
 
 **79 of the 136 segment/horizon cells have a recommended value, and 16 of them are flagged.** Five segments are valued: aurora, cobalt, dune and ember through D360, and borealis through D180. Fjord, grove and harbor are left blank because neither Market C nor the reference markets give enough evidence for a defensible value. All 136 cells, each with its source and reason, are in [`outputs/market_c_curves.csv`](outputs/market_c_curves.csv) and [notebook §0](market_c_vtd.ipynb).
 
-## 2. Headline table
+## 2. How I got here
+
+**Start from production, change only on evidence.** The brief asks for a simple method, so every segment starts on production's Baseline. A segment moves off it only when same-segment A/B evidence beats Baseline on the tests below (D7): aurora, dune and ember did. I improved the candidates by reading their scores, so their gains are in-sample and optimistic.
+
+**Test only against real data.** My first plan was to invent C's future and score strategies against it. I dropped it, because a good score would only show that a strategy agrees with my invention. Instead, two tests use real truth, and each checks one half of any strategy:
+- **C backtest:** C's snapshot is moved back 30–120 days, and the strategy predicts what C's users actually did. This checks the path from raw users to a curve at near horizons.
+- **A/B mask:** mature A/B curves are cut at D30–D180 and their hidden observed points are predicted. This checks the long horizons, to D360, on mature shapes.
+
+**The model is simple; the checking is not.** Every strategy fills one code contract, 17 values each with a source and a reason, so any AI-proposed method can be scored on both tests and rejected by code rather than opinion ([README](README.md#why-the-harness)).
+
+## 3. Headline table
 
 `*` = flagged: published, but more than 2× past the anchor, the last horizon where an observed C mean (≥ 500 users) lifted the running max. `—` = no value.
 
@@ -29,7 +39,7 @@
 
 No segment is rated high, because none has C support to D360.
 
-## 3. Approach by segment
+## 4. Approach by segment
 
 | Group | Segments | How the values are made |
 |---|---|---|
@@ -38,23 +48,18 @@ No segment is rated high, because none has C support to D360.
 | Reference only | ember | **The mean of Markets A and B.** No C horizon reaches 500 users, but both markets observe ember to D360 (D2), and this is more accurate than production on the A/B mask (0.18 → 0.14). |
 | No value | fjord, grove, harbor | **Blank, with a reason per cell.** They have fewer than 500 C users at every horizon and fewer than two usable markets (D2). No other segment's curve is borrowed (D3). |
 
-**The gains are in-sample.** The candidates were designed and accepted on the same C backtest that scores them, so the reported gains are optimistic.
-
 **Flat beats the chosen strategy for borealis and cobalt on the C backtest** (cobalt 1.58 vs 2.86, borealis 1.07 vs 1.14), and the A/B bands understate their flagged cells' error: on C's own users those cells are off by 3.06 (borealis) and 10.23 (cobalt) against bands of 0.43 and 0.37 (notebook 04). Baseline is still kept: Flat is the do-nothing reference, not a candidate; it is far worse on the A/B mask (borealis 0.55 vs 0.18, cobalt 0.31 vs 0.06), past D7's +0.05 limit; and the C gap rests on truth from 58–69 users and on C means whose 95% intervals span 0 ([notebook §2](market_c_vtd.ipynb)).
 
 **Fjord and harbor are blank because one market is not enough.** For the same segment, A and B differ by 2.5× at D360 for dune (33.67 vs 82.67) and by over 5× for aurora (18.65 vs 111.71 at D210, the last horizon both observe; their D360 values, 32 vs 172, are extrapolated). Fjord and harbor each have one usable market, so its level can't be trusted for C, and with no second market and no C horizon at 500 users, its transfer can't be tested. Grove has no usable market at all.
 
-## 4. How the values were checked
+## 5. Rules every value follows
 
 - **Maturity:** a user counts at Dn only when `days_observed ≥ n`. The mask is applied once, at load, and tested.
 - **Support:** a C mean is used only with ≥ 500 matured users (production's rule). A/B values count only when `observed` with ≥ 500 FTDs, because extrapolated rows are production's own line.
-- **Two tests on real truth:**
-  - **C backtest:** C's snapshot moved back 30–120 days, scored on what the users actually did.
-  - **A/B mask:** mature A/B curves cut at D30–D180, scored on their hidden observed points.
-  - **Acceptance:** an alternative replaces production only on a real gain (D7).
+- **Acceptance (D7):** a candidate replaces Baseline only if the C backtest falls by ≥ 0.10 or the A/B mask falls, and neither rises by more than 0.05.
 - **Publish gate (D9):** error grows with distance from the anchor, the last horizon where an observed C mean (≥ 500 users) lifted the running max (mean 0.18 within 2×, 0.67 past 6× on the A/B mask), so cells are published within 2×, flagged at 2–6× and left blank beyond 6×.
 
-## 5. Risks and assumptions, ranked by how much they move a number
+## 6. Risks and assumptions, ranked by how much they move a number
 
 1. **Whales set the level.** Large users, including large negative ones, are kept (D5). Without them D360 moves by 14–62%, and borealis's D360 goes from blank to 41.63 (see the range column).
 2. **Flagged tails are production's line past any observed growth** (aurora D270–D360, cobalt D180–D360; D1). Their expected errors come from A/B curves, which production already smoothed, so they understate the error on C.
@@ -62,7 +67,7 @@ No segment is rated high, because none has C support to D360.
 4. **Ember is A/B alone.** C's ember data hints that it pays less (C backtest 0.98), but no C horizon reaches 500 users to confirm it.
 5. **The choice of market matters for dune.** At D360, A is 33.67 and B is 82.67. Following A (D4) is the conservative choice.
 
-## 6. What would change the recommendation
+## 7. What would change the recommendation
 
 - **Ember passes 500 C users at some horizon:** re-score it against its own data rather than A/B alone.
 - **Fjord, grove or harbor reach 500 users, or a second market observes them:** they can then be valued.
