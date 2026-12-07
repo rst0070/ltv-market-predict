@@ -85,7 +85,9 @@ Unit tests for the rules, independent of any judgement:
 
 ### Good-logic checks: two tests on real data
 
-There is no absolute test of a good logic, so strategies are judged on **cases** whose truth is real data. A fixture has the same shape for both tests:
+There is no absolute test of a good logic, so strategies are judged on **cases** whose truth is real data. The first design filled C's unobserved cells with an invented future (scenario fixtures) and scored strategies against it. It was dropped, because a good score on it only showed agreement with the invention ([two_tests](specs/two_tests.md)). The two tests that replaced it check different halves of a strategy: the C backtest checks raw users → curve on C's own users at near horizons, and the A/B mask checks the long horizons on mature shapes.
+
+A fixture has the same shape for both tests:
 
 ```
 Fixture = (points as the strategy sees them,  truth for the hidden horizons)
